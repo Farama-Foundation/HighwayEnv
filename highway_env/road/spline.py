@@ -115,13 +115,19 @@ class LinearSpline2D:
         return int(idx_smaller[0].item()) - 1
 
     @staticmethod
-    def sample_curve(x_curve, y_curve, length: float, CURVE_SAMPLE_DISTANCE=1):
+    def sample_curve(
+        x_curve, y_curve, length: float, curve_sample_distance: int | float = 1
+    ):
         """
-        Create samples of the curve that are CURVE_SAMPLE_DISTANCE apart. These samples are used for Frenet to Cartesian
+        Create samples of the curve that are ``curve_sample_distance`` apart. These samples are used for Frenet to Cartesian
         conversion and vice versa
         """
-        num_samples = np.floor(length / CURVE_SAMPLE_DISTANCE)
-        s_values = CURVE_SAMPLE_DISTANCE * np.arange(0, int(num_samples) + 1)
+        num_samples = int(np.floor(length / curve_sample_distance))
+        if num_samples < 1:
+            raise ValueError(
+                f"LinearSpline2D.sample_curve received {length=} smaller than {curve_sample_distance=}"
+            )
+        s_values = curve_sample_distance * np.arange(0, num_samples + 1)
         x_values = x_curve(s_values)
         y_values = y_curve(s_values)
         dx_values = np.diff(x_values)
