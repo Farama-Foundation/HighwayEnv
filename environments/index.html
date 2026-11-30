@@ -11,7 +11,7 @@
 <link rel="index" title="Index" href="../genindex/" /><link rel="search" title="Search" href="../search/" /><link rel="next" title="Highway" href="highway/" /><link rel="prev" title="Getting Started" href="../quickstart/" />
         <link rel="canonical" href="https://highway-env.farama.org/environments/index.html" />
 
-    <link rel="shortcut icon" href="../_static/highway-favicon.png"/><!-- Generated with Sphinx 7.4.7 and Celshast 0.0.1 -->
+    <link rel="shortcut icon" href="../_static/highway-favicon.svg"/><!-- Generated with Sphinx 7.4.7 and Celshast 0.0.1 -->
         <title>Environments - HighwayEnv Documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/celshast.css?v=9fbfb63d" />
@@ -230,6 +230,7 @@
 <li class="toctree-l2"><a class="reference internal" href="two_way/">Two Way</a></li>
 <li class="toctree-l2"><a class="reference internal" href="exit/">Exit</a></li>
 <li class="toctree-l2"><a class="reference internal" href="u_turn/">U-Turn</a></li>
+<li class="toctree-l2"><a class="reference internal" href="random_road/">Random Road</a></li>
 </ul>
 </li>
 </ul>
@@ -244,6 +245,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../dynamics/road/road/">Road</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../dynamics/road/neighbour_vehicles/">Neighbour vehicles</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../dynamics/road/regulation/">Road regulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../dynamics/road/procedural_generation/">Procedural Generation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../dynamics/vehicle/kinematics/">Kinematics</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../dynamics/vehicle/controller/">Control</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../dynamics/vehicle/behavior/">Behavior</a></li>
@@ -327,7 +329,7 @@
 <span id="id1"></span><h1>Environments<a class="headerlink" href="#environments" title="Link to this heading">¶</a></h1>
 <div class="toctree-wrapper compound">
 </div>
-<p>HighwayEnv includes the following ten environments for autonomous driving decision-making. Each environment features configurable observations, actions, dynamics, and rewards — see <a class="reference internal" href="../quickstart/#configuration"><span class="std std-ref">Configuring an environment</span></a> for details.</p>
+<p>HighwayEnv includes the following eleven environments for autonomous driving decision-making. Each environment features configurable observations, actions, dynamics, and rewards — see <a class="reference internal" href="../quickstart/#configuration"><span class="std std-ref">Configuring an environment</span></a> for details.</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -376,6 +378,10 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="u_turn/#environments-u-turn"><span class="std std-ref">U-Turn</span></a></p></td>
 <td><p>Overtake blocking vehicles through a double-lane U-turn.</p></td>
 <td><p>Discrete</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="random_road/#environments-random-road"><span class="std std-ref">Random Road</span></a></p></td>
+<td><p>Navigate a procedurally generated road network to a goal (parking spot).</p></td>
+<td><p>Continuous</p></td>
 </tr>
 </tbody>
 </table>
