@@ -4,7 +4,7 @@ firstpage:
 lastpage:
 ---
 
-```{project-logo} _static/img/highway-text.png
+```{project-logo} _static/img/highway-text-transparent.png
 :alt: HighwayEnv Logo
 :class: farama-black-logo-invert
 ```
