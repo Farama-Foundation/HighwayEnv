@@ -105,7 +105,7 @@ css = [
 
 [[package]]
 name = "celshast"
-version = "0.0.1"
+version = "0.0.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -114,10 +114,11 @@ dependencies = [
     { name = "pygments" },
     { name = "sphinx" },
     { name = "sphinx-basic-ng" },
+    { name = "sphinx-copybutton" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/11/2f/fefd7e5f2ee117ed0a8be612c7e9dda5adb030bbf6d7f23f415cdaa952b6/celshast-0.0.1.tar.gz", hash = "sha256:1bcc1eba1afb3aa38195e30cfea9bdd571beab2067859e774f422f590eaca90f", size = 2259089, upload-time = "2026-07-18T21:47:55.533Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c1/3b/e568855c996954c25760ed3b3fe20deb9f45cbd71515280d68c0118a98a6/celshast-0.0.2.tar.gz", hash = "sha256:2880b12ee1fe8a8e651ec37424efcf7d7322273a2846c1f7f22e07e05d721500", size = 2263073, upload-time = "2026-11-15T15:55:50.652Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/df/60/00fc50c5f42e4f569ad86bba74efd46a2389fc3baaef5484572653d523a1/celshast-0.0.1-py3-none-any.whl", hash = "sha256:f8dc8798e47bcf9e8bf2341bec97b46ebb4f3ed80776276c31458bfca250d128", size = 874435, upload-time = "2026-07-18T21:47:53.893Z" },
+    { url = "https://files.pythonhosted.org/packages/64/40/3296e0df9087d60bf50da70583e4325850977676f84424316f74fdceafd7/celshast-0.0.2-py3-none-any.whl", hash = "sha256:efed71af390c709c9ebdc9cd93cd6fdb3847172ca5adc76491aa34920d359283", size = 874857, upload-time = "2026-11-15T15:55:49.374Z" },
 ]
 
 [[package]]
@@ -1006,7 +1007,7 @@ provides-extras = ["random-road", "testing"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "celshast" },
+    { name = "celshast", specifier = ">=0.0.2" },
     { name = "diff-cover" },
     { name = "highway-env", extras = ["random-road"] },
     { name = "ipykernel" },
@@ -1026,7 +1027,7 @@ dev = [
     { name = "ty" },
 ]
 docs = [
-    { name = "celshast" },
+    { name = "celshast", specifier = ">=0.0.2" },
     { name = "ipykernel" },
     { name = "jupyter-sphinx" },
     { name = "myst-parser" },
@@ -3344,6 +3345,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/98/0b/a866924ded68efec7a1759587a4e478aec7559d8165fac8b2ad1c0e774d6/sphinx_basic_ng-1.0.0b2.tar.gz", hash = "sha256:9ec55a47c90c8c002b5960c57492ec3021f5193cb26cebc2dc4ea226848651c9", size = 20736, upload-time = "2023-07-08T18:40:54.166Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3c/dd/018ce05c532a22007ac58d4f45232514cd9d6dd0ee1dc374e309db830983/sphinx_basic_ng-1.0.0b2-py3-none-any.whl", hash = "sha256:eb09aedbabfb650607e9b4b68c9d240b90b1e1be221d6ad71d61c52e29f7932b", size = 22496, upload-time = "2023-07-08T18:40:52.659Z" },
+]
+
+[[package]]
+name = "sphinx-copybutton"
+version = "0.5.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "sphinx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fc/2b/a964715e7f5295f77509e59309959f4125122d648f86b4fe7d70ca1d882c/sphinx-copybutton-0.5.2.tar.gz", hash = "sha256:4cf17c82fb9646d1bc9ca92ac280813a3b605d8c421225fd9913154103ee1fbd", size = 23039, upload-time = "2023-04-14T08:10:22.998Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9e/48/1ea60e74949eecb12cdd6ac43987f9fd331156388dcc2319b45e2ebb81bf/sphinx_copybutton-0.5.2-py3-none-any.whl", hash = "sha256:fb543fd386d917746c9a2c50360c7905b605726b9355cd26e9974857afeae06e", size = 13343, upload-time = "2023-04-14T08:10:20.844Z" },
 ]
 
 [[package]]

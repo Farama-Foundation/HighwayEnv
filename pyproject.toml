@@ -71,7 +71,7 @@ docs = [
     "sphinx",
     "sphinx-autobuild",
     "myst-parser",
-    "celshast",
+    "celshast>=0.0.2",
     "sphinx_github_changelog",
     "sphinxcontrib-bibtex",
     "ipykernel",
