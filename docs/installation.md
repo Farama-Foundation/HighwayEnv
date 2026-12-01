@@ -14,6 +14,19 @@ or with [uv](https://docs.astral.sh/uv/):
 uv pip install highway-env
 ```
 
+The experimental `random-road-v0` environment and procedural road generation require the
+optional `noise` dependency. Install the `random-road` extra to use them:
+
+```bash
+pip install "highway-env[random-road]"
+```
+
+Or with uv:
+
+```bash
+uv pip install "highway-env[random-road]"
+```
+
 ## Special cases
 
 ### Ubuntu
