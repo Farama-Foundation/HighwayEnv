@@ -33,17 +33,18 @@ dependencies = [
     "pygame-ce>=2.1.3",
     "matplotlib",
     "pandas",
-    "noise>=1.2.2",
 ]
 dynamic = ["version"]
 
 [project.optional-dependencies]
+random-road = ["noise>=1.2.2"]
 testing = [
     "diff-cover",
     "pytest",
     "pytest-cov",
     "pytest-xdist",
     "scipy",
+    "highway-env[random-road]",
 ]
 
 [project.urls]
@@ -64,6 +65,7 @@ test = [
     "pytest-cov",
     "pytest-xdist",
     "scipy",
+    "highway-env[random-road]",
 ]
 docs = [
     "sphinx",

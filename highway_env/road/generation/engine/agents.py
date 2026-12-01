@@ -1,7 +1,6 @@
 from collections import defaultdict
 
 import numpy as np
-from noise import pnoise2
 
 from ..spatial_hash import get_proximal_lanes_wrt_gridpoint, point_to_gridpoint
 from .gen_utils import Lane, wrap_with_tqdm
@@ -299,6 +298,17 @@ class PerlinVariation:
     lacunarity = 2.0
 
     def __init__(self, perlin_variation_params: dict, rng: np.random.Generator):
+        try:
+            from noise import pnoise2
+        except ImportError as exc:
+            from gymnasium.error import DependencyNotInstalled
+
+            raise DependencyNotInstalled(
+                "Procedural road generation requires extra optional dependencies. "
+                'Install with: pip install "highway-env[random-road]"'
+            ) from exc
+
+        self.pnoise2 = pnoise2
         self.perlin_variation_params = perlin_variation_params
         for feature_params_dict in self.perlin_variation_params.values():
             feature_params_dict["x"] = rng.integers(0, 10000)
@@ -309,7 +319,7 @@ class PerlinVariation:
         y = self.perlin_variation_params[param]["y"]
         upper = self.perlin_variation_params[param]["upper"]
         lower = self.perlin_variation_params[param]["lower"]
-        noise_val = pnoise2(
+        noise_val = self.pnoise2(
             (pos[0] / PerlinVariation.scale) + x,
             (pos[1] / PerlinVariation.scale) + y,
             octaves=PerlinVariation.octaves,

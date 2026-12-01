@@ -1,6 +1,7 @@
 import time
 
 import numpy as np
+import pytest
 
 from highway_env.road.generation.generator import default_params, generate_random_lanes
 from highway_env.road.lane import PolyLane
@@ -12,6 +13,7 @@ TIME_TRIALS = 100
 
 
 def test_partitioned_road_network():
+    pytest.importorskip("noise")
     generation_params = default_params()
     generation_params["disable_prints"] = True
 
