@@ -321,6 +321,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">cast</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gymnasium.error</span><span class="w"> </span><span class="kn">import</span> <span class="n">DependencyNotInstalled</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">highway_env.envs.common.abstract</span><span class="w"> </span><span class="kn">import</span> <span class="n">AbstractEnv</span><span class="p">,</span> <span class="n">Observation</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">highway_env.envs.common.action</span><span class="w"> </span><span class="kn">import</span> <span class="n">Action</span><span class="p">,</span> <span class="n">action_factory</span>
@@ -562,6 +563,8 @@
                 <span class="n">lanes</span> <span class="o">=</span> <span class="n">generate_random_lanes</span><span class="p">(</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">np_random</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">[</span><span class="s2">&quot;generation_params&quot;</span><span class="p">]</span>
                 <span class="p">)</span>
+            <span class="k">except</span> <span class="n">DependencyNotInstalled</span><span class="p">:</span>
+                <span class="k">raise</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
                     <span class="s2">&quot;Fatal error encountered when generating road network.&quot;</span>
