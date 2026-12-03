@@ -6,7 +6,7 @@
 
 <p align="center">
     <a href="https://highway-env.farama.org/" target="_blank">
-        <img src="https://raw.githubusercontent.com/Farama-Foundation/HighwayEnv/main/readme-logo-grey.png" width="500px" />
+        <img src="https://highway-env.farama.org/main/_static/img/readme-logo-grey.png" width="500px" />
     </a>
 </p>
 
