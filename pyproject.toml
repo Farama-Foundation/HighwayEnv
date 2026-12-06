@@ -76,6 +76,8 @@ docs = [
     "sphinxcontrib-bibtex",
     "ipykernel",
     "jupyter-sphinx",
+    "sphinx-sitemap>=2.6",
+    "sphinx-markdown-builder>=0.6",
 ]
 style = [
     "pre-commit",
