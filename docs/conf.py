@@ -173,3 +173,17 @@ bibtex_default_style = "alpha"
 # -- Generate Changelog -------------------------------------------------
 
 sphinx_github_changelog_token = os.environ.get("SPHINX_GITHUB_CHANGELOG_TOKEN")
+
+
+# -- Link check (`python docs/scripts/linkcheck.py`) ----------------------------
+
+linkcheck_timeout = 30
+linkcheck_retries = 2
+# GitHub renders line and heading anchors with JavaScript, so they can't be checked
+linkcheck_anchors_ignore_for_url = [r"https://github\.com/"]
+# These sites block automated requests (403 or dropped connections), though the pages exist
+linkcheck_ignore = [
+    r"https://doi\.org/10\.3141/",
+    r"https://stackoverflow\.com/",
+    r"https://www\.academia\.edu/",
+]
