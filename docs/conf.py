@@ -96,7 +96,7 @@ html_theme_options = {
     "light_logo": "img/highway.svg",
     "dark_logo": "img/highway-white.svg",
     "image": "img/highway-github.png",
-    "gtag": "G-6H9C8TWXZ8",
+    "gtag": "G-1VN4SRX77Q",
     "description": "A collection of environments for autonomous driving and tactical decision-making tasks",
     "versioning": True,
     "source_repository": "https://github.com/Farama-Foundation/HighwayEnv/",
