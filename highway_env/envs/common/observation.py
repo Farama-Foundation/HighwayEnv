@@ -233,11 +233,16 @@ class KinematicObservation(ObservationType):
                 "vx": [-2 * Vehicle.MAX_SPEED, 2 * Vehicle.MAX_SPEED],
                 "vy": [-2 * Vehicle.MAX_SPEED, 2 * Vehicle.MAX_SPEED],
             }
-        for feature, f_range in self.features_range.items():
-            if feature in df:
-                df[feature] = utils.lmap(df[feature], [f_range[0], f_range[1]], [-1, 1])
-                if self.clip:
-                    df[feature] = np.clip(df[feature], -1, 1)
+        # Map and clip all features in one NumPy pass: per-column pandas
+        # assignments were most of the cost of observe().
+        columns = [feature for feature in self.features_range if feature in df]
+        if columns:
+            low = np.array([self.features_range[f][0] for f in columns], dtype=float)
+            high = np.array([self.features_range[f][1] for f in columns], dtype=float)
+            values = utils.lmap(df[columns].to_numpy(dtype=float), [low, high], [-1, 1])
+            if self.clip:
+                values = np.clip(values, -1, 1)
+            df[columns] = values
         return df
 
     def observe(self) -> np.ndarray:
