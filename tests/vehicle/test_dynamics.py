@@ -1,6 +1,8 @@
+import numpy as np
 import pytest
 
 from highway_env.road.road import Road, RoadNetwork
+from highway_env.vehicle.dynamics import BicycleVehicle
 from highway_env.vehicle.kinematics import Vehicle
 from highway_env.vehicle.objects import Landmark, Obstacle
 
@@ -71,3 +73,30 @@ def test_collision():
 
     assert v4.crashed is False
     assert l.hit
+
+
+def test_bicycle_lateral_lpv_matches_linearization():
+    r = Road(RoadNetwork.straight_road_network(1))
+    v = BicycleVehicle(road=r, position=[0, 0], speed=8.3, heading=0)
+
+    def lateral_derivative(lateral_speed, yaw_rate, steering):
+        v.action = {"steering": steering, "acceleration": 0}
+        state = v.state.copy()
+        state[4, 0], state[5, 0] = lateral_speed, yaw_rate
+        return v.derivative_func(None, state)[4:, 0]
+
+    eps = 1e-6
+    jacobian_x = np.column_stack(
+        [
+            (lateral_derivative(eps, 0, 0) - lateral_derivative(-eps, 0, 0))
+            / (2 * eps),
+            (lateral_derivative(0, eps, 0) - lateral_derivative(0, -eps, 0))
+            / (2 * eps),
+        ]
+    )
+    jacobian_u = (lateral_derivative(0, 0, eps) - lateral_derivative(0, 0, -eps)) / (
+        2 * eps
+    )
+    A, B = v.lateral_lpv_dynamics()
+    assert A == pytest.approx(jacobian_x, rel=1e-5)
+    assert B[:, 0] == pytest.approx(jacobian_u, rel=1e-5)
