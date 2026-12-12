@@ -169,7 +169,7 @@ class BicycleVehicle(Vehicle):
         B = np.array(
             [
                 [2 * self.FRICTION_FRONT / self.MASS],
-                [self.FRICTION_FRONT * self.LENGTH_A / self.INERTIA_Z],
+                [2 * self.FRICTION_FRONT * self.LENGTH_A / self.INERTIA_Z],
             ]
         )
 
