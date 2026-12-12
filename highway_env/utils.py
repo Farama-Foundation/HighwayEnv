@@ -88,7 +88,8 @@ def point_in_rotated_rectangle(
     :return: is the point inside the rectangle
     """
     c, s = np.cos(angle), np.sin(angle)
-    r = np.array([[c, -s], [s, c]])
+    # Rotate by -angle to express the point in the rectangle frame
+    r = np.array([[c, s], [-s, c]])
     ru = r.dot(point - center)
     return point_in_rectangle(ru, (-length / 2, -width / 2), (length / 2, width / 2))
 
@@ -107,7 +108,8 @@ def point_in_ellipse(
     :return: is the point inside the ellipse
     """
     c, s = np.cos(angle), np.sin(angle)
-    r = np.matrix([[c, -s], [s, c]])
+    # Rotate by -angle to express the point in the ellipse frame
+    r = np.array([[c, s], [-s, c]])
     ru = r.dot(point - center)
     return np.sum(np.square(ru / np.array([length, width]))) < 1
 

@@ -9,6 +9,8 @@ from highway_env.utils import (
     is_consistent_dataset,
     is_valid_observation,
     near_split,
+    point_in_ellipse,
+    point_in_rotated_rectangle,
     rotated_rectangles_intersect,
     solve_trinom,
     update_config,
@@ -25,6 +27,39 @@ def test_rotated_rectangles_intersect():
     assert not rotated_rectangles_intersect(([0, 0], 2, 1, 0), ([0, 2.1], 2, 1, 0))
     assert not rotated_rectangles_intersect(([0, 0], 2, 1, 0), ([1, 1.1], 2, 1, 0))
     assert rotated_rectangles_intersect(([0, 0], 2, 1, np.pi / 4), ([1, 1.1], 2, 1, 0))
+
+
+@pytest.mark.parametrize("angle", [np.pi / 4, -np.pi / 3, 2.5])
+def test_point_in_rotated_rectangle(angle):
+    center = np.array([1.0, -2.0])
+    rotation = np.array(
+        [[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]]
+    )
+    # Points given in the rectangle frame (length 4 along the heading, width 1)
+    inside = center + rotation @ np.array([1.9, 0.4])
+    outside = center + rotation @ np.array([0.4, 1.9])
+    assert point_in_rotated_rectangle(inside, center, 4.0, 1.0, angle)
+    assert not point_in_rotated_rectangle(outside, center, 4.0, 1.0, angle)
+    assert point_in_ellipse(
+        center + rotation @ np.array([3.5, 0.0]), center, angle, 4.0, 1.0
+    )
+    assert not point_in_ellipse(
+        center + rotation @ np.array([0.0, 3.5]), center, angle, 4.0, 1.0
+    )
+
+
+def test_rotated_rectangles_intersect_diagonal_heading():
+    angle = np.pi / 4
+    rotation = np.array(
+        [[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]]
+    )
+    ego = ([0.0, 0.0], 5.0, 2.0, angle)
+    # Same heading, 4m ahead along the heading: the rectangles overlap
+    front = (rotation @ np.array([4.0, 0.0]), 5.0, 2.0, angle)
+    # Same heading, 3m to the side: the rectangles are disjoint
+    side = (rotation @ np.array([0.0, 3.0]), 5.0, 2.0, angle)
+    assert rotated_rectangles_intersect(ego, front)
+    assert not rotated_rectangles_intersect(ego, side)
 
 
 @pytest.fixture
