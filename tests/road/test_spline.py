@@ -165,8 +165,41 @@ class TestExtreme:
         np.testing.assert_allclose(f_np(query), f_sp(query))
 
 
+class TestLinearSpline2D:
+    """Test curve sampling."""
+
+    @pytest.mark.parametrize("length", [0.1, 0.5, 0.999])
+    def test_curve_shorter_than_sample_distance(self, length):
+        """Reject curves shorter than the sampling distance."""
+        with pytest.raises(
+            ValueError,
+            match=r"LinearSpline2D\.sample_curve received .* smaller than .*",
+        ):
+            LinearSpline2D([(0.0, 0.0), (length, 0.0)])
+
+    @pytest.mark.parametrize(
+        ("length", "expected_samples"),
+        [
+            (1.0, [0.0, 1.0]),
+            (1.001, [0.0, 1.0]),
+            (2.0, [0.0, 1.0, 2.0]),
+            (2.5, [0.0, 1.0, 2.0]),
+        ],
+    )
+    def test_valid_curve_sampling(self, length, expected_samples):
+        """Sample valid curves at the expected intervals."""
+        spline = LinearSpline2D([(0.0, 0.0), (length, 0.0)])
+
+        np.testing.assert_allclose(spline.s_samples, expected_samples)
+        assert len(spline.poses) == len(expected_samples)
+
+        for pose in spline.poses:
+            assert np.isfinite(pose.normal).all()
+            np.testing.assert_allclose(pose.normal, [1.0, 0.0])
+
+
 class TestLinearSpline2DIntegration:
-    """Integration test – LinearSpline2D still works after the swap."""
+    """Integration test – LinearSpline2D still works after the swap (#691)."""
 
     @pytest.fixture
     def spline(self):

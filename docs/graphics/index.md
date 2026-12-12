@@ -4,7 +4,7 @@
 
 # Graphics
 
-Environment rendering is done with [pygame community edition](https://pyga.me), a maintained fork of the original [pygame](https://www.pygame.org/news) library.
+Environment rendering is done with [pygame community edition](https://pyga.me), a maintained fork of the original [pygame](https://github.com/pygame/pygame) library.
 
 ## Render modes
 

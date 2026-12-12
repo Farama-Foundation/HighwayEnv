@@ -270,6 +270,7 @@ def lanelist_equality(lanes1: list[Lane], lanes2: list[Lane]):
 
 @pytest.mark.parametrize("params,check_intersections", GENERATOR_CASES)
 def test_generator(params, check_intersections, tmp_path):
+    pytest.importorskip("noise")
     rng = np.random.default_rng(0)
     lanes = generate_random_lanes(rng, params)
 

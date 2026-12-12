@@ -6,7 +6,11 @@
 
 <p align="center">
     <a href="https://highway-env.farama.org/" target="_blank">
-        <img src="https://highway-env.farama.org/main/_static/img/highway-text.png" width="500px" />
+        <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/highway-text-transparent-white.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/highway-text-transparent.png">
+      <img alt="HighwayEnv" src="https://raw.githubusercontent.com/Farama-Foundation/HighwayEnv/main/docs/_static/img/highway-text-transparent.png" width="500px">
+    </picture>
     </a>
 </p>
 

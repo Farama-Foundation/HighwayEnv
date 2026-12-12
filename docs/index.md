@@ -4,8 +4,9 @@ firstpage:
 lastpage:
 ---
 
-```{project-logo} _static/img/highway-text.png
+```{project-logo} _static/img/highway-text-transparent.png
 :alt: HighwayEnv Logo
+:class: farama-black-logo-invert
 ```
 
 ```{project-heading}
@@ -47,9 +48,9 @@ env.close()
 
 This documentation provides:
 
-1. a {ref}`quick start guide <quickstart>` describing the environments and how to get started;
-2. a description of the available {ref}`environments <environments>` and their configuration options;
-3. a {ref}`detailed guide <user_guide>` covering the nuts and bolts of the project, and how *you* can contribute.
+1. A {ref}`quick start guide <quickstart>` describing the environments and how to get started;
+2. A description of the available {ref}`environments <environments>` and their configuration options;
+3. A {ref}`detailed guide <user_guide>` covering the nuts and bolts of the project, and how *you* can contribute.
 
 (index-how-to-cite-this-work)=
 

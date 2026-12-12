@@ -50,6 +50,9 @@ CHECK_ENV_IGNORE_WARNINGS = [
 @pytest.mark.parametrize("env_id", highway_env_ids)
 def test_highway_api(env_id):
     """Check that all environments pass the environment checker with no warnings other than the expected."""
+    if env_id.startswith("random-road"):
+        pytest.importorskip("noise")
+
     with warnings.catch_warnings(record=True) as caught_warnings:
         env = gym.make(env_id)
         if isinstance(env, MultiAgentWrapper):
