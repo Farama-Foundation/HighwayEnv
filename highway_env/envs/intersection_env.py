@@ -258,12 +258,6 @@ class IntersectionEnv(AbstractEnv):
 
         :return: the ego-vehicle
         """
-        # Configure vehicles
-        vehicle_type = utils.class_from_path(self.config["other_vehicles_type"])
-        vehicle_type.DISTANCE_WANTED = 7  # Low jam distance
-        vehicle_type.COMFORT_ACC_MAX = 6
-        vehicle_type.COMFORT_ACC_MIN = -3
-
         # Random vehicles
         simulation_steps = 3
         for t in range(n_vehicles - 1):
@@ -348,6 +342,11 @@ class IntersectionEnv(AbstractEnv):
                 return
         vehicle.plan_route_to("o" + str(route[1]))
         vehicle.randomize_behavior()
+        # Keep the intersection tuning on this vehicle. Writing it on the class
+        # changes every later IDMVehicle in the process.
+        vehicle.DISTANCE_WANTED = 7  # Low jam distance
+        vehicle.COMFORT_ACC_MAX = 6
+        vehicle.COMFORT_ACC_MIN = -3
         self.road.vehicles.append(vehicle)
         return vehicle
 
