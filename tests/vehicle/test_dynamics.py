@@ -1,6 +1,7 @@
 import pytest
 
 from highway_env.road.road import Road, RoadNetwork
+from highway_env.vehicle.dynamics import BicycleVehicle
 from highway_env.vehicle.kinematics import Vehicle
 from highway_env.vehicle.objects import Landmark, Obstacle
 
@@ -30,6 +31,17 @@ def test_act():
         v.step(dt=1 / FPS)
     assert v.speed == pytest.approx(21)
     assert v.position[1] > 0
+
+
+def test_bicycle_speed_limit():
+    # Above 15 m/s the tire model diverges in a turn:
+    # at 40 m/s, the lateral speed reaches hundreds of m/s.
+    v = BicycleVehicle(road=None, position=[0, 0], speed=0)
+    for _ in range(10 * FPS):
+        v.act({"acceleration": 5, "steering": 0.25})
+        v.step(dt=1 / FPS)
+        assert abs(v.lateral_speed) < 5
+    assert v.speed == pytest.approx(15.0, abs=0.5)
 
 
 def test_brake():
