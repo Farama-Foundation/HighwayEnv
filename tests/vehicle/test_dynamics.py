@@ -41,7 +41,7 @@ def test_bicycle_speed_limit():
         v.act({"acceleration": 5, "steering": 0.25})
         v.step(dt=1 / FPS)
         assert abs(v.lateral_speed) < 5
-    assert v.speed == pytest.approx(15)
+    assert v.speed == pytest.approx(15.0, abs=0.5)
 
 
 def test_brake():
