@@ -68,7 +68,7 @@ test = [
     "highway-env[random-road]",
 ]
 docs = [
-    "sphinx>=9",
+    "sphinx>=9; python_version >= '3.11'",
     "sphinx-autobuild",
     "myst-parser",
     "celshast>=0.0.4",
