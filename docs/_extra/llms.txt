@@ -1,0 +1,39 @@
+# HighwayEnv
+
+> HighwayEnv is a collection of Gymnasium environments for autonomous driving and tactical decision-making, such as highway driving, merging, roundabouts, parking and intersections.
+
+Key points for using HighwayEnv:
+
+- Install with `pip install highway-env`. Importing the package registers the environments: `import gymnasium as gym; import highway_env`.
+- Environment IDs: `highway-v0` (and the faster `highway-fast-v0`), `merge-v0`, `roundabout-v0`, `parking-v0`, `intersection-v0`, `racetrack-v0`, `lane-keeping-v0`, `two-way-v0`, `exit-v0`, `u-turn-v0` and `random-road-v0`.
+- Each environment is configured with a `config` dictionary, e.g., `gym.make("highway-v0", config={"lanes_count": 2}, render_mode="rgb_array")`. The current configuration is `env.unwrapped.config`. The configuration selects the observation type (e.g., `Kinematics`, `GrayscaleObservation`, `OccupancyGrid`), the action type (e.g., `DiscreteMetaAction`, `ContinuousAction`), the dynamics and the rewards.
+
+Every page is also available as markdown by replacing the trailing `/` of its URL with `.md` (e.g., https://highway-env.farama.org/quickstart.md), as linked below. These URLs are for the latest release; the docs for the main branch and older releases are at `https://highway-env.farama.org/main/` and `https://highway-env.farama.org/v<version>/`.
+
+## Getting Started
+
+- [Installation](https://highway-env.farama.org/installation.md): Installing `highway-env` with pip or uv, and from source
+- [Getting Started](https://highway-env.farama.org/quickstart.md): Making an environment, the list of environments, configuring an environment, and training an agent
+
+## Environments
+
+- [Environments](https://highway-env.farama.org/environments/index.md): Overview of the environments: [Highway](https://highway-env.farama.org/environments/highway.md), [Merge](https://highway-env.farama.org/environments/merge.md), [Roundabout](https://highway-env.farama.org/environments/roundabout.md), [Parking](https://highway-env.farama.org/environments/parking.md), [Intersection](https://highway-env.farama.org/environments/intersection.md), [Racetrack](https://highway-env.farama.org/environments/racetrack.md), [Lane Keeping](https://highway-env.farama.org/environments/lane_keeping.md), [Two Way](https://highway-env.farama.org/environments/two_way.md), [Exit](https://highway-env.farama.org/environments/exit.md), [U-Turn](https://highway-env.farama.org/environments/u_turn.md) and [Random Road](https://highway-env.farama.org/environments/random_road.md)
+
+## User Guide
+
+- [Observations](https://highway-env.farama.org/observations/index.md): Kinematics, grayscale image, occupancy grid, time to collision, lidar and goal observations
+- [Actions](https://highway-env.farama.org/actions/index.md): Continuous, discrete and discrete meta-actions, and manual control
+- [Dynamics](https://highway-env.farama.org/dynamics/index.md): Roads, vehicle kinematics and behavior models
+- [Rewards](https://highway-env.farama.org/rewards/index.md): Reward design for the driving tasks
+- [Graphics](https://highway-env.farama.org/graphics/index.md): Rendering and the environment viewer
+- [The Multi-Agent setting](https://highway-env.farama.org/multi_agent.md): Controlling several vehicles at once
+- [Make your own environment](https://highway-env.farama.org/make_your_own.md): Creating a new environment by subclassing `AbstractEnv`
+- [Agent Examples](https://highway-env.farama.org/content/algorithms.md): Agents that solve the environments, from rl-agents and Stable-Baselines3
+- [FAQ](https://highway-env.farama.org/faq.md): Frequently asked questions, e.g., environments not registered and low video framerate
+
+## Optional
+
+- [List of Publications](https://highway-env.farama.org/content/publications.md)
+- [Bibliography](https://highway-env.farama.org/bibliography/index.md)
+- [Release notes](https://highway-env.farama.org/release_notes/index.md)
+- [Source code](https://github.com/Farama-Foundation/HighwayEnv)

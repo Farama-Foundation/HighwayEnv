@@ -134,6 +134,11 @@ class ContinuousAction(ActionType):
         return Vehicle if not self.dynamical else BicycleVehicle
 
     def get_action(self, action: np.ndarray):
+        if not np.all(np.isfinite(action)):
+            raise ValueError(
+                f"Invalid action {action!r}: continuous actions must only contain finite values "
+                "(got NaN or infinity)."
+            )
         if self.clip:
             action = np.clip(action, -1, 1)
         if self.speed_range:
@@ -173,12 +178,14 @@ class DiscreteAction(ContinuousAction):
         dynamical: bool = False,
         clip: bool = True,
         actions_per_axis: int = 3,
+        speed_range: tuple[float, float] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(
             env,
             acceleration_range=acceleration_range,
             steering_range=steering_range,
+            speed_range=speed_range,
             longitudinal=longitudinal,
             lateral=lateral,
             dynamical=dynamical,
