@@ -342,8 +342,7 @@ class IntersectionEnv(AbstractEnv):
                 return
         vehicle.plan_route_to("o" + str(route[1]))
         vehicle.randomize_behavior()
-        # Keep the intersection tuning on this vehicle. Writing it on the class
-        # changes every later IDMVehicle in the process.
+        # Configure vehicles
         vehicle.DISTANCE_WANTED = 7  # Low jam distance
         vehicle.COMFORT_ACC_MAX = 6
         vehicle.COMFORT_ACC_MIN = -3
