@@ -383,6 +383,14 @@ and I welcome any contribution on that matter.</p>
 </table>
 </div>
 <p>See <a class="reference internal" href="../../dynamics/road/neighbour_vehicles/#road-neighbour-vehicles"><span class="std std-ref">Neighbour vehicles</span></a> for details.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>In HighwayEnv v1.12.2 and other older versions affected by <a class="reference external" href="https://github.com/Farama-Foundation/HighwayEnv/issues/783">#783</a>,
+resetting any intersection environment changes the shared <code class="docutils literal notranslate"><span class="pre">IDMVehicle</span></code> defaults for following distance and acceleration.
+As a result, a new episode of another environment like <code class="docutils literal notranslate"><span class="pre">highway-v0</span></code> can differ in behaviour with the same seed depending on
+whether you have reset an intersection environment in the same Python process or not.</p>
+<p>This bug has been addressed in v1.12.3.</p>
+</div>
 </section>
 <section id="default-configuration">
 <h2>Default configuration<a class="headerlink" href="#default-configuration" title="Link to this heading">¶</a></h2>
