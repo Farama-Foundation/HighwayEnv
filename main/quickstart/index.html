@@ -1,6 +1,80 @@
 <!doctype html>
 <html class="no-js" lang="en" data-content_root="../">
   <head><meta charset="utf-8"/>
+    
+      <script>
+  (() => {
+    const measurementId = "G-1VN4SRX77Q";
+    const storageKey = "acceptedCookieAlert";
+    let enabled = false;
+
+    const enableAnalytics = () => {
+      if (enabled) return;
+      enabled = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      // Queue configuration before loading Google's async script, so it cannot
+      // observe an unconfigured tag. Nothing is sent before the visitor allows it.
+      window.gtag("js", new Date());
+      window.gtag("config", measurementId);
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(measurementId);
+      document.head.appendChild(script);
+    };
+
+    let consent = null;
+    try {
+      consent = localStorage.getItem(storageKey);
+    } catch (_) {
+      // When storage is blocked, require a choice for each page visit.
+    }
+    if (consent === "true") {
+      enableAnalytics();
+      return;
+    }
+    if (consent === "false") return;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const boxElem = document.createElement("div");
+      boxElem.classList.add("cookie-alert");
+      const containerElem = document.createElement("div");
+      containerElem.classList.add("cookie-alert__container");
+      const textElem = document.createElement("p");
+      textElem.innerHTML = 'This page uses <a href="https://analytics.google.com/">Google Analytics</a> to collect statistics.';
+      containerElem.appendChild(textElem);
+
+      const choose = (allowed) => {
+        try {
+          localStorage.setItem(storageKey, String(allowed));
+        } catch (_) {
+          // Still honor the choice on this page if it cannot be persisted.
+        }
+        boxElem.remove();
+        if (allowed) enableAnalytics();
+      };
+      const declineBtn = Object.assign(document.createElement("button"), {
+        innerText: "Deny",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__decline",
+        type: "button",
+      });
+      declineBtn.addEventListener("click", () => choose(false));
+      const acceptBtn = Object.assign(document.createElement("button"), {
+        innerText: "Allow",
+        className: "farama-btn cookie-alert__button",
+        id: "cookie-alert__accept",
+        type: "button",
+      });
+      acceptBtn.addEventListener("click", () => choose(true));
+      containerElem.appendChild(declineBtn);
+      containerElem.appendChild(acceptBtn);
+      boxElem.appendChild(containerElem);
+      document.body.appendChild(boxElem);
+    }, { once: true });
+  })();
+</script>
+    
     <meta name="viewport" content="width=device-width,initial-scale=1"/>
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="A collection of environments for autonomous driving and tactical decision-making tasks">
@@ -12,13 +86,13 @@
 <link rel="alternate" type="text/markdown" href="../quickstart.md" /><link rel="index" title="Index" href="../genindex/" /><link rel="search" title="Search" href="../search/" /><link rel="next" title="Environments" href="../environments/" /><link rel="prev" title="Installation" href="../installation/" />
         <link rel="canonical" href="https://highway-env.farama.org/quickstart/" />
 
-    <link rel="shortcut icon" href="../_static/highway-favicon.svg"/><!-- Generated with Sphinx 7.4.7 and Celshast 0.0.2 -->
+    <link rel="shortcut icon" href="../_static/highway-favicon.svg"/><!-- Generated with Sphinx 9.2.0 and Celshast 0.0.4 -->
         <title>Getting Started - HighwayEnv Documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/celshast.css?v=c1bb3f29" />
     <link rel="stylesheet" type="text/css" href="../_static/jupyter-sphinx.css?v=1c205c3a" />
     <link rel="stylesheet" type="text/css" href="../_static/thebelab.css" />
-    <link rel="stylesheet" type="text/css" href="../_static/styles/celshast-extensions.css?v=88aa31df" />
+    <link rel="stylesheet" type="text/css" href="../_static/styles/celshast-extensions.css?v=229a3378" />
     
     
 
@@ -326,8 +400,8 @@
           </div>
           <article role="main">
             
-            <section class="tex2jax_ignore mathjax_ignore" id="getting-started">
-<span id="quickstart"></span><h1>Getting Started<a class="headerlink" href="#getting-started" title="Link to this heading">¶</a></h1>
+            <section class="tex2jax_ignore mathjax_ignore" id="quickstart">
+<span id="getting-started"></span><h1>Getting Started<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h1>
 <section id="making-an-environment">
 <h2>Making an environment<a class="headerlink" href="#making-an-environment" title="Link to this heading">¶</a></h2>
 <p>Here is a quick example of how to create an environment:</p>
@@ -372,8 +446,8 @@
 </ul>
 </section>
 </section>
-<section id="configuring-an-environment">
-<span id="configuration"></span><h2>Configuring an environment<a class="headerlink" href="#configuring-an-environment" title="Link to this heading">¶</a></h2>
+<section id="configuration">
+<span id="configuring-an-environment"></span><h2>Configuring an environment<a class="headerlink" href="#configuration" title="Link to this heading">¶</a></h2>
 <p>The <a class="reference internal" href="../observations/#observations"><span class="std std-ref">observations</span></a>, <a class="reference internal" href="../actions/#actions"><span class="std std-ref">actions</span></a>, <a class="reference internal" href="../dynamics/#dynamics"><span class="std std-ref">dynamics</span></a> and <a class="reference internal" href="../rewards/#rewards"><span class="std std-ref">rewards</span></a>
 of an environment are parametrized by a configuration, defined as a
 <code class="xref py py-attr docutils literal notranslate"><span class="pre">config</span></code> dictionary.</p>
@@ -588,7 +662,7 @@ Train an <code class="docutils literal notranslate"><span class="pre">intersecti
 <li><a class="reference internal" href="#all-the-environments">All the environments</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#configuring-an-environment">Configuring an environment</a></li>
+<li><a class="reference internal" href="#configuration">Configuring an environment</a></li>
 <li><a class="reference internal" href="#training-an-agent">Training an agent</a></li>
 <li><a class="reference internal" href="#examples-on-google-colab">Examples on Google Colab</a></li>
 </ul>
@@ -622,65 +696,10 @@ Train an <code class="docutils literal notranslate"><span class="pre">intersecti
       document.getElementById("farama-close-menu").addEventListener("click", toggleMenu);
     </script>
 
-    
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-1VN4SRX77Q"></script>
-      <script>
-        const enableGtag = () => {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', 'G-1VN4SRX77Q');
-        }
-        (() => {
-            if (!localStorage.getItem("acceptedCookieAlert")) {
-                const boxElem = document.createElement("div");
-                boxElem.classList.add("cookie-alert");
-                const containerElem = document.createElement("div");
-                containerElem.classList.add("cookie-alert__container");
-                const textElem = document.createElement("p");
-                textElem.innerHTML = `This page uses <a href="https://analytics.google.com/">
-                                    Google Analytics</a> to collect statistics.`;
-                                    containerElem.appendChild(textElem);
-
-                const declineBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Deny",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__decline",
-                  }
-                );
-                declineBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", false);
-                  boxElem.remove();
-                });
-
-                const acceptBtn = Object.assign(document.createElement("button"),
-                  {
-                    innerText: "Allow",
-                    className: "farama-btn cookie-alert__button",
-                    id: "cookie-alert__accept",
-                  }
-                );
-                acceptBtn.addEventListener("click", () => {
-                  localStorage.setItem("acceptedCookieAlert", true);
-                  boxElem.remove();
-                  enableGtag();
-                });
-
-                containerElem.appendChild(declineBtn);
-                containerElem.appendChild(acceptBtn);
-                boxElem.appendChild(containerElem);
-                document.body.appendChild(boxElem);
-            } else if (localStorage.getItem("acceptedCookieAlert") === "true") {
-              enableGtag();
-            }
-        })()
-      </script>
-
     <script src="../_static/documentation_options.js?v=a5603611"></script>
-    <script src="../_static/doctools.js?v=9a2dae69"></script>
-    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
-    <script src="../_static/scripts/celshast.js?v=704c8ef9"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/scripts/celshast.js?v=87571037"></script>
     <script src="../_static/thebelab-helper.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>

@@ -20,7 +20,6 @@ We generally focus on two features: a vehicle should
 Thus, the reward function is often composed of a velocity term and a collision term:
 
 $$
-
 R(s,a) = a\frac{v - v_\min}{v_\max - v_\min} - b\,\text{collision}
 $$
 
@@ -41,7 +40,6 @@ In the [Parking](../environments/parking.md#environments-parking) environment, h
 Thus, the velocity term is replaced by a weighted p-norm between the agent state and the goal state.
 
 $$
-
 R(s,a) = -\| s - s_g \|_{W,p}^p - b\,\text{collision}
 $$
 

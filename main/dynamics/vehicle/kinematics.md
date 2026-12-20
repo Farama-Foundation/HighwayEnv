@@ -5,7 +5,6 @@
 The vehicles kinematics are represented in the [`Vehicle`](#highway_env.vehicle.kinematics.Vehicle) class by the *Kinematic Bicycle Model* [[PAltcheDAndreaN17](../../bibliography/index.md#id4)].
 
 $$
-
 \dot{x}&=v\cos(\psi+\beta) \\ \dot{y}&=v\sin(\psi+\beta) \\ \dot{v}&=a \\ \dot{\psi}&=\frac{v}{l}\sin\beta \\ \beta&=\tan^{-1}(1/2\tan\delta), \\
 $$
 

@@ -10,7 +10,6 @@ The controls are computed when calling the [`act()`](#highway_env.vehicle.contro
 The longitudinal controller is a simple proportional controller:
 
 $$
-
 a = K_p(v_r - v),
 $$
 
@@ -30,14 +29,12 @@ The lateral controller is a simple proportional-derivative controller, combined 
 ### Position control
 
 $$
-
 v_{\text{lat},r} &= -K_{p,\text{lat}} \Delta_{\text{lat}}, \\ \Delta \psi_{r} &= \arcsin \left(\frac{v_{\text{lat},r}}{v}\right),
 $$
 
 ### Heading control
 
 $$
-
 \psi_r &= \psi_L + \Delta \psi_{r}, \\ \dot{\psi}_r &= K_{p,\psi} (\psi_r - \psi), \\ \delta &= \arcsin \left(\frac{1}{2} \frac{l}{v} \dot{\psi}_r\right), \\
 $$
 

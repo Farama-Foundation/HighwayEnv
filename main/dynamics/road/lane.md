@@ -22,7 +22,7 @@ A lane on the road, described by its central curve.
 
 alias of `ABCMeta`
 
-#### *abstract* position(longitudinal: float, lateral: float) → ndarray
+#### *abstractmethod* position(longitudinal: float, lateral: float) → ndarray
 
 Convert local lane coordinates to a world position.
 
@@ -32,7 +32,7 @@ Convert local lane coordinates to a world position.
 * **Returns:**
   the corresponding world position [m]
 
-#### *abstract* local_coordinates(position: ndarray) → tuple[float, float]
+#### *abstractmethod* local_coordinates(position: ndarray) → tuple[float, float]
 
 Convert a world position to local lane coordinates.
 
@@ -41,7 +41,7 @@ Convert a world position to local lane coordinates.
 * **Returns:**
   the (longitudinal, lateral) lane coordinates [m]
 
-#### *abstract* heading_at(longitudinal: float) → float
+#### *abstractmethod* heading_at(longitudinal: float) → float
 
 Get the lane heading at a given longitudinal lane coordinate.
 
@@ -50,7 +50,7 @@ Get the lane heading at a given longitudinal lane coordinate.
 * **Returns:**
   the lane heading [rad]
 
-#### *abstract* width_at(longitudinal: float) → float
+#### *abstractmethod* width_at(longitudinal: float) → float
 
 Get the lane width at a given longitudinal lane coordinate.
 
@@ -66,7 +66,7 @@ Create lane instance from config
 * **Parameters:**
   **config** – json dict with lane parameters
 
-#### *abstract* to_config() → dict
+#### *abstractmethod* to_config() → dict
 
 Write lane parameters to dict which can be serialized to json
 

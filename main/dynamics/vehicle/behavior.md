@@ -15,7 +15,6 @@ neighbour detection works across connected lane segments.
 The acceleration of the vehicle is given by the *Intelligent Driver Model* (IDM) from [[THH00](../../bibliography/index.md#id2)].
 
 $$
-
 \dot{v} &= a\left[1-\left(\frac{v}{v_0}\right)^\delta - \left(\frac{d^*}{d}\right)^2\right] \\ d^* &= d_0 + Tv + \frac{v\Delta v}{2\sqrt{ab}} \\
 $$
 
@@ -38,14 +37,12 @@ According to this model, a vehicle decides to change lane when:
 - it is **safe** (do not cut-in):
 
 $$
-
 \tilde{a}_n \geq - b_\text{safe};
 $$
 
 - there is an **incentive** (for the ego-vehicle and possibly its followers):
 
 $$
-
 \underbrace{\tilde{a}_c - a_c}_{\text{ego-vehicle}} + p\left(\underbrace{\tilde{a}_n - a_n}_{\text{new follower}} + \underbrace{\tilde{a}_o - a_o}_{\text{old follower}}\right) \geq \Delta a_\text{th},
 $$
 

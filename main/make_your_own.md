@@ -178,7 +178,7 @@ Return a dictionary of additional information
 * **Returns:**
   info dict
 
-#### reset(\*, seed: int | None = None, options: dict | None = None) → tuple[Observation, dict]
+#### reset(, seed: int | None = None, options: dict | None = None) → tuple[Observation, dict]
 
 Reset the environment to it’s initial configuration
 
