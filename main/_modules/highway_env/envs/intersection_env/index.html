@@ -584,12 +584,6 @@
 
 <span class="sd">        :return: the ego-vehicle</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># Configure vehicles</span>
-        <span class="n">vehicle_type</span> <span class="o">=</span> <span class="n">utils</span><span class="o">.</span><span class="n">class_from_path</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="p">[</span><span class="s2">&quot;other_vehicles_type&quot;</span><span class="p">])</span>
-        <span class="n">vehicle_type</span><span class="o">.</span><span class="n">DISTANCE_WANTED</span> <span class="o">=</span> <span class="mi">7</span>  <span class="c1"># Low jam distance</span>
-        <span class="n">vehicle_type</span><span class="o">.</span><span class="n">COMFORT_ACC_MAX</span> <span class="o">=</span> <span class="mi">6</span>
-        <span class="n">vehicle_type</span><span class="o">.</span><span class="n">COMFORT_ACC_MIN</span> <span class="o">=</span> <span class="o">-</span><span class="mi">3</span>
-
         <span class="c1"># Random vehicles</span>
         <span class="n">simulation_steps</span> <span class="o">=</span> <span class="mi">3</span>
         <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_vehicles</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
@@ -674,6 +668,10 @@
                 <span class="k">return</span>
         <span class="n">vehicle</span><span class="o">.</span><span class="n">plan_route_to</span><span class="p">(</span><span class="s2">&quot;o&quot;</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">route</span><span class="p">[</span><span class="mi">1</span><span class="p">]))</span>
         <span class="n">vehicle</span><span class="o">.</span><span class="n">randomize_behavior</span><span class="p">()</span>
+        <span class="c1"># Configure vehicles</span>
+        <span class="n">vehicle</span><span class="o">.</span><span class="n">DISTANCE_WANTED</span> <span class="o">=</span> <span class="mi">7</span>  <span class="c1"># Low jam distance</span>
+        <span class="n">vehicle</span><span class="o">.</span><span class="n">COMFORT_ACC_MAX</span> <span class="o">=</span> <span class="mi">6</span>
+        <span class="n">vehicle</span><span class="o">.</span><span class="n">COMFORT_ACC_MIN</span> <span class="o">=</span> <span class="o">-</span><span class="mi">3</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">road</span><span class="o">.</span><span class="n">vehicles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vehicle</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">vehicle</span>
 
