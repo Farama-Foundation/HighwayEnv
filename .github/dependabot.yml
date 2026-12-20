@@ -15,3 +15,11 @@ updates:
     exclude-paths:
       - "uv.lock"
       - "**/uv.lock"
+
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    allow:
+      - dependency-type: "direct"
