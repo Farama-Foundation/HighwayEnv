@@ -67,10 +67,10 @@ test = [
     "highway-env[random-road]",
 ]
 docs = [
-    "sphinx",
+    "sphinx>=9",
     "sphinx-autobuild",
     "myst-parser",
-    "celshast>=0.0.2",
+    "celshast>=0.0.4",
     "sphinx_github_changelog",
     "sphinxcontrib-bibtex",
     "ipykernel",
