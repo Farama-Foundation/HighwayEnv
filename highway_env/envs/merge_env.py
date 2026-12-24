@@ -21,6 +21,11 @@ class MergeEnv(AbstractEnv):
     vehicles.
     """
 
+    @property
+    def _highway_lanes_count(self) -> int:
+        """The number of highway lanes, which is also the merging lane index."""
+        return 2
+
     @classmethod
     def default_config(cls) -> dict:
         cfg = super().default_config()
@@ -65,13 +70,14 @@ class MergeEnv(AbstractEnv):
         )
         return {
             "collision_reward": self.vehicle.crashed,
-            "right_lane_reward": self.vehicle.lane_index[2] / 1,
+            "right_lane_reward": self.vehicle.lane_index[2]
+            / max(self._highway_lanes_count - 1, 1),
             "high_speed_reward": scaled_speed,
             "lane_change_reward": action in [0, 2],
             "merging_speed_reward": sum(  # Altruistic penalty
                 (vehicle.target_speed - vehicle.speed) / vehicle.target_speed
                 for vehicle in self.road.vehicles
-                if vehicle.lane_index == ("b", "c", 2)
+                if vehicle.lane_index == ("b", "c", self._highway_lanes_count)
                 and isinstance(vehicle, ControlledVehicle)
             ),
         }
@@ -213,6 +219,10 @@ class MergeGenericEnv(MergeEnv):
     def __init__(self, config: dict = None, render_mode: str | None = None) -> None:
         self.end_position = 0
         super().__init__(config=config, render_mode=render_mode)
+
+    @property
+    def _highway_lanes_count(self) -> int:
+        return self.config["lanes_count"]
 
     @classmethod
     def default_config(cls) -> dict:
