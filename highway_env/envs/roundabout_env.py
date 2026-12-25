@@ -60,7 +60,7 @@ class RoundaboutEnv(AbstractEnv):
             "collision_reward": self.vehicle.crashed,
             "high_speed_reward": MDPVehicle.get_speed_index(self.vehicle)
             / (MDPVehicle.DEFAULT_TARGET_SPEEDS.size - 1),
-            "lane_change_reward": action in [0, 2],
+            "lane_change_reward": np.ndim(action) == 0 and action in [0, 2],
             "on_road_reward": self.vehicle.on_road,
         }
 
