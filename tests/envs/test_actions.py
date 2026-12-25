@@ -93,3 +93,28 @@ def test_continuous_action_rejects_non_finite_values(
     assert np.all(np.isfinite(env.unwrapped.vehicle.position))
     assert np.all(np.isfinite(env.unwrapped.vehicle.polygon()))
     env.close()
+
+
+@pytest.mark.parametrize("env_id", ["highway-fast-v0", "two-way-v0"])
+@pytest.mark.parametrize("observation_type", ["Kinematics", "TimeToCollision"])
+def test_discrete_meta_action_single_target_speed(env_id, observation_type):
+    env = gym.make(
+        env_id,
+        config={
+            "observation": {"type": observation_type},
+            "action": {"type": "DiscreteMetaAction", "target_speeds": [25]},
+        },
+    )
+    env.reset(seed=0)
+    vehicle = env.unwrapped.vehicle
+    actions = env.unwrapped.action_type.actions_indexes
+    for action in ["FASTER", "SLOWER", "IDLE"]:
+        obs, reward, _, _, _ = env.step(actions[action])
+        assert vehicle.speed_index == 0
+        assert vehicle.target_speed == 25
+        assert np.isfinite(reward)
+        assert env.observation_space.contains(obs)
+    if observation_type == "TimeToCollision":
+        # Same three-speed window as with several target speeds
+        assert obs.shape[0] == 3
+    env.close()
