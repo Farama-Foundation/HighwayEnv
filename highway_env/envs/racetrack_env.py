@@ -925,8 +925,8 @@ class RacetrackEnvOval(RacetrackEnv):
                 "centering_position": [0.5, 0.5],
                 "speed_limit": 10.0,
                 "terminate_off_road": True,
-                "length": 100,  # 0: random number from [100,200]
-                "no_lanes": 3,  # 0: random number from [2,7]
+                "length": 100,  # 0: random integer from 100 to 199
+                "no_lanes": 3,  # 0: random integer from 2 to 6
                 "block_lane": False,  # block middle lane
                 "force_decision": False,  # block 1st and 3rd lane
             },
@@ -936,8 +936,7 @@ class RacetrackEnvOval(RacetrackEnv):
     def _make_road(self) -> None:
         net = RoadNetwork()
 
-        # define rng
-        rng = np.random.default_rng()
+        rng = self.np_random
 
         # Set Speed Limits for Road Sections
         speedlimits = [None, 10, 10, 10, 10, 10, 10, 10, 10]
@@ -952,6 +951,8 @@ class RacetrackEnvOval(RacetrackEnv):
             no_lanes = rng.integers(2, high=7)
         else:
             no_lanes = self.config["no_lanes"]
+        # _make_vehicles places the ego on one of the lanes drawn here
+        self._no_lanes = int(no_lanes)
 
         # Lane 1: Initialise First Inner Lane
         lane = StraightLane(
@@ -1345,8 +1346,7 @@ class RacetrackEnvOval(RacetrackEnv):
 
         # Controlled vehicles
         self.controlled_vehicles = []
-        # Number of lanes
-        no_lanes = self.config["no_lanes"]
+        no_lanes = self._no_lanes
 
         for i in range(self.config["controlled_vehicles"]):
             lane_index = (
