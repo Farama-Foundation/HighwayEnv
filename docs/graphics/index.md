@@ -95,7 +95,7 @@ env = gym.make(
 )
 ```
 
-When `"view_center"` is `None` (the default), the view follows the ego-vehicle.
+When `"view_center"` is `None` (the default), the view follows the ego-vehicle. It only affects `env.render()`: image observations such as `GrayscaleObservation` always follow the observer vehicle.
 
 ## Scene graphics
 

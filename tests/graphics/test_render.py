@@ -113,3 +113,26 @@ def test_render_default_view_follows_ego_vehicle():
     assert env.config["view_center"] is None
     assert np.allclose(env.viewer.window_position(), env.vehicle.position)
     env.close()
+
+
+def test_view_center_does_not_apply_to_grayscale_observation():
+    """The image observation keeps following the observer vehicle when "view_center" is set."""
+    env = gym.make(
+        "highway-v0",
+        config={
+            "view_center": [0.0, 6.0],
+            "observation": {
+                "type": "GrayscaleObservation",
+                "observation_shape": (128, 64),
+                "stack_size": 1,
+                "weights": [0.2989, 0.5870, 0.1140],
+            },
+        },
+    ).unwrapped
+    env.reset(seed=0)
+    for _ in range(3):
+        env.step(env.action_type.actions_indexes["IDLE"])
+    viewer = env.observation_type.viewer
+    assert np.allclose(viewer.window_position(), env.vehicle.position)
+    assert not np.allclose(viewer.window_position(), [0.0, 6.0])
+    env.close()
