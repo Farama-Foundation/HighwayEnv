@@ -99,6 +99,8 @@ class GrayscaleObservation(ObservationType):
                 "scaling": scaling or viewer_config["scaling"],
                 "centering_position": centering_position
                 or viewer_config["centering_position"],
+                # The observation always follows the observer vehicle: "view_center" only applies to env.render()
+                "view_center": None,
             }
         )
         self.viewer = EnvViewer(env, config=viewer_config)
