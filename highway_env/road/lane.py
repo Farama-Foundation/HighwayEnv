@@ -433,7 +433,7 @@ class PolyLaneFixedWidth(AbstractLane):
         return {
             "class_path": get_class_path(self.__class__),
             "config": {
-                "lane_points": _to_serializable(self.lane_points),
+                "lane_points": [_to_serializable(p) for p in self.lane_points],
                 "width": self.width,
                 "line_types": self.line_types,
                 "forbidden": self.forbidden,

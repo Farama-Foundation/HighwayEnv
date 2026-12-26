@@ -1,7 +1,15 @@
+import json
+
 import numpy as np
 import pytest
 
-from highway_env.road.lane import CircularLane, PolyLane, StraightLane
+from highway_env.road.lane import (
+    CircularLane,
+    PolyLane,
+    PolyLaneFixedWidth,
+    StraightLane,
+    lane_from_config,
+)
 from highway_env.road.road import Road, RoadNetwork
 from highway_env.vehicle.controller import ControlledVehicle
 
@@ -79,6 +87,19 @@ def test_polylane_network_to_from_config():
     restored = net_2.get_lane(("a", "b", 0))
     assert isinstance(restored, PolyLane)
     assert restored.length == pytest.approx(polylane.length)
+
+
+def test_polylane_config_is_json_serializable():
+    # lane_points is usually a list of arrays, not one array
+    points = [np.array([0.0, 0.0]), np.array([10.0, 0.0])]
+    left = [np.array([0.0, 2.0]), np.array([10.0, 2.0])]
+    right = [np.array([0.0, -2.0]), np.array([10.0, -2.0])]
+    for lane in (PolyLaneFixedWidth(points), PolyLane(points, left, right)):
+        config = json.loads(json.dumps(lane.to_config()))
+        assert config["config"]["lane_points"] == [[0.0, 0.0], [10.0, 0.0]]
+        restored = lane_from_config(config)
+        assert type(restored) is type(lane)
+        assert restored.length == pytest.approx(lane.length)
 
 
 def test_polylane():
