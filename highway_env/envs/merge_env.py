@@ -5,14 +5,19 @@ from itertools import repeat
 import numpy as np
 
 from highway_env import utils
-from highway_env.envs.common.abstract import AbstractEnv, ConnectedLaneNeighboursMixin
+from highway_env.envs.common.abstract import (
+    AbstractEnv,
+    ConnectedLaneNeighboursMixin,
+    CooperativeRewardsMixin,
+)
 from highway_env.road.lane import LineType, SineLane, StraightLane
 from highway_env.road.road import Road, RoadNetwork
 from highway_env.vehicle.controller import ControlledVehicle
+from highway_env.vehicle.kinematics import Vehicle
 from highway_env.vehicle.objects import Obstacle
 
 
-class MergeEnv(AbstractEnv):
+class MergeEnv(CooperativeRewardsMixin, AbstractEnv):
     """
     A highway merge negotiation environment.
 
@@ -33,22 +38,22 @@ class MergeEnv(AbstractEnv):
                 "reward_speed_range": [20, 30],
                 "merging_speed_reward": -0.5,
                 "lane_change_reward": -0.05,
+                "controlled_vehicles": 1,
             },
         )
         return cfg
 
-    def _reward(self, action: int) -> float:
+    def _weight_rewards(self, rewards: dict[str, float]) -> float:
         """
         The vehicle is rewarded for driving with high speed on lanes to the right and avoiding collisions
 
         But an additional altruistic penalty is also suffered if any vehicle on the merging lane has a low speed.
 
-        :param action: the action performed
+        :param rewards: the multi-objective rewards
         :return: the reward of the state-action transition
         """
         reward = sum(
-            self.config.get(name, 0) * reward
-            for name, reward in self._rewards(action).items()
+            self.config.get(name, 0) * reward for name, reward in rewards.items()
         )
         return utils.lmap(
             reward,
@@ -59,26 +64,34 @@ class MergeEnv(AbstractEnv):
             [0, 1],
         )
 
-    def _rewards(self, action: int) -> dict[str, float]:
+    def _agent_rewards(self, action: int, vehicle: Vehicle) -> dict[str, float]:
         scaled_speed = utils.lmap(
-            self.vehicle.speed, self.config["reward_speed_range"], [0, 1]
+            vehicle.speed, self.config["reward_speed_range"], [0, 1]
         )
         return {
-            "collision_reward": self.vehicle.crashed,
-            "right_lane_reward": self.vehicle.lane_index[2] / 1,
+            "collision_reward": vehicle.crashed,
+            "right_lane_reward": vehicle.lane_index[2] / 1,
             "high_speed_reward": scaled_speed,
             "lane_change_reward": action in [0, 2],
             "merging_speed_reward": sum(  # Altruistic penalty
-                (vehicle.target_speed - vehicle.speed) / vehicle.target_speed
-                for vehicle in self.road.vehicles
-                if vehicle.lane_index == ("b", "c", 2)
-                and isinstance(vehicle, ControlledVehicle)
+                (other.target_speed - other.speed) / other.target_speed
+                for other in self.road.vehicles
+                if other.lane_index == ("b", "c", 2)
+                and isinstance(other, ControlledVehicle)
             ),
         }
 
     def _is_terminated(self) -> bool:
-        """The episode is over when a collision occurs or when the access ramp has been passed."""
-        return self.vehicle.crashed or bool(self.vehicle.position[0] > 370)
+        """The episode is over when a collision occurs or when the access ramp has been passed by all vehicles."""
+        return any(vehicle.crashed for vehicle in self.controlled_vehicles) or all(
+            self._has_passed_ramp(vehicle) for vehicle in self.controlled_vehicles
+        )
+
+    def _agent_is_terminal(self, vehicle: Vehicle) -> bool:
+        return vehicle.crashed or self._has_passed_ramp(vehicle)
+
+    def _has_passed_ramp(self, vehicle: Vehicle) -> bool:
+        return bool(vehicle.position[0] > 370)
 
     def _is_truncated(self) -> bool:
         return False
@@ -158,32 +171,58 @@ class MergeEnv(AbstractEnv):
         road.objects.append(Obstacle(road, lbc.position(ends[2], 0)))
         self.road = road
 
-    def _make_vehicles(self) -> None:
+    def _make_controlled_vehicles(self, lanes_count: int) -> dict[int, list[float]]:
         """
-        Populate a road with several vehicles on the highway and on the merging lane, as well as an ego-vehicle.
+        Add the controlled vehicles to the highway, side by side from right to left and then in rows ahead.
 
-        :return: the ego-vehicle
+        :param lanes_count: the number of highway lanes
+        :return: the longitudinal positions of the controlled vehicles on each lane
         """
+        spacing = 20.0
+        positions = {lane: [] for lane in range(lanes_count)}
+        self.controlled_vehicles = []
+        for i in range(self.config["controlled_vehicles"]):
+            lane = lanes_count - 1 - i % lanes_count
+            longitudinal = 30.0 + spacing * (i // lanes_count)
+            vehicle = self.action_type.vehicle_class(
+                self.road,
+                self.road.network.get_lane(("a", "b", lane)).position(
+                    longitudinal, 0.0
+                ),
+                speed=30.0,
+            )
+            self.road.vehicles.append(vehicle)
+            self.controlled_vehicles.append(vehicle)
+            positions[lane].append(longitudinal)
+        return positions
+
+    def _make_vehicles(self) -> None:
+        """Populate a road with several vehicles on the highway and on the merging lane, and controlled vehicles."""
         road = self.road
-        ego_vehicle = self.action_type.vehicle_class(
-            road, road.network.get_lane(("a", "b", 1)).position(30.0, 0.0), speed=30.0
-        )
-        road.vehicles.append(ego_vehicle)
+        controlled_positions = self._make_controlled_vehicles(lanes_count=2)
+        safe_distance = 15.0  # with respect to the controlled vehicles
 
         other_vehicles_type = utils.class_from_path(self.config["other_vehicles_type"])
 
         for position, speed in [(90.0, 29.0), (70.0, 31.0), (5.0, 31.5)]:
-            lane = road.network.get_lane(("a", "b", self.np_random.integers(2)))
-            position = lane.position(position + self.np_random.uniform(-5.0, 5.0), 0.0)
+            lane_index = self.np_random.integers(2)
+            position += self.np_random.uniform(-5.0, 5.0)
             speed += self.np_random.uniform(-1.0, 1.0)
-            road.vehicles.append(other_vehicles_type(road, position, speed=speed))
+            if any(
+                abs(position - p) < safe_distance
+                for p in controlled_positions[lane_index]
+            ):
+                continue
+            lane = road.network.get_lane(("a", "b", lane_index))
+            road.vehicles.append(
+                other_vehicles_type(road, lane.position(position, 0.0), speed=speed)
+            )
 
         merging_v = other_vehicles_type(
             road, road.network.get_lane(("j", "k", 0)).position(110.0, 0.0), speed=20.0
         )
         merging_v.target_speed = 30.0
         road.vehicles.append(merging_v)
-        self.vehicle = ego_vehicle
 
 
 class ConnectedLaneMergeEnv(ConnectedLaneNeighboursMixin, MergeEnv):
@@ -325,22 +364,12 @@ class MergeGenericEnv(MergeEnv):
         converge = self.config["converge_merge_length"]
         parallel = self.config["parallel_merge_length"]
 
-        ego_lane = road.network.get_lane(("a", "b", lanes - 1))
-        ego_longitudinal = 30.0
-        ego_vehicle = self.action_type.vehicle_class(
-            road,
-            ego_lane.position(ego_longitudinal, 0.0),
-            speed=30.0,
-        )
-        road.vehicles.append(ego_vehicle)
-        self.vehicle = ego_vehicle
+        spawned_positions = self._make_controlled_vehicles(lanes)
 
         other_vehicles_type = utils.class_from_path(self.config["other_vehicles_type"])
         vehicles_count = self.config["vehicles_count"]
         max_pos = pre_merge + converge + parallel
 
-        spawned_positions = {i: [] for i in range(lanes)}
-        spawned_positions[lanes - 1].append(ego_longitudinal)
         safe_distance = 15.0  # safe distance to spawn vehicles from each other
         tries = 10  # number of times it tries to spawn a vehicle
         for _ in repeat(None, vehicles_count):
@@ -362,14 +391,13 @@ class MergeGenericEnv(MergeEnv):
 
         merge_lane = road.network.get_lane(("j", "k", 0))
         merging_v = other_vehicles_type(
-            road, merge_lane.position(ego_longitudinal + 30, 0.0), speed=20.0
+            road, merge_lane.position(60.0, 0.0), speed=20.0
         )
         merging_v.target_speed = 30.0
         road.vehicles.append(merging_v)
 
-    def _is_terminated(self) -> bool:
-        """The episode is over when a collision occurs or when the access ramp has been passed."""
-        return self.vehicle.crashed or self.vehicle.position[0] > self.end_position
+    def _has_passed_ramp(self, vehicle: Vehicle) -> bool:
+        return bool(vehicle.position[0] > self.end_position)
 
     def _is_truncated(self) -> bool:
         return False

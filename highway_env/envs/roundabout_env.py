@@ -3,13 +3,18 @@ from __future__ import annotations
 import numpy as np
 
 from highway_env import utils
-from highway_env.envs.common.abstract import AbstractEnv, ConnectedLaneNeighboursMixin
+from highway_env.envs.common.abstract import (
+    AbstractEnv,
+    ConnectedLaneNeighboursMixin,
+    CooperativeRewardsMixin,
+)
 from highway_env.road.lane import CircularLane, LineType, SineLane, StraightLane
 from highway_env.road.road import Road, RoadNetwork
 from highway_env.vehicle.controller import MDPVehicle
+from highway_env.vehicle.kinematics import Vehicle
 
 
-class RoundaboutEnv(AbstractEnv):
+class RoundaboutEnv(CooperativeRewardsMixin, AbstractEnv):
     @classmethod
     def default_config(cls) -> dict:
         config = super().default_config()
@@ -36,13 +41,13 @@ class RoundaboutEnv(AbstractEnv):
                 "screen_height": 600,
                 "centering_position": [0.5, 0.6],
                 "duration": 11,
+                "controlled_vehicles": 1,
                 "normalize_reward": True,
             },
         )
         return config
 
-    def _reward(self, action: int) -> float:
-        rewards = self._rewards(action)
+    def _weight_rewards(self, rewards: dict[str, float]) -> float:
         reward = sum(
             self.config.get(name, 0) * reward for name, reward in rewards.items()
         )
@@ -55,17 +60,20 @@ class RoundaboutEnv(AbstractEnv):
         reward *= rewards["on_road_reward"]
         return reward
 
-    def _rewards(self, action: int) -> dict[str, float]:
+    def _agent_rewards(self, action: int, vehicle: Vehicle) -> dict[str, float]:
         return {
-            "collision_reward": self.vehicle.crashed,
-            "high_speed_reward": MDPVehicle.get_speed_index(self.vehicle)
+            "collision_reward": vehicle.crashed,
+            "high_speed_reward": MDPVehicle.get_speed_index(vehicle)
             / (MDPVehicle.DEFAULT_TARGET_SPEEDS.size - 1),
             "lane_change_reward": action in [0, 2],
-            "on_road_reward": self.vehicle.on_road,
+            "on_road_reward": vehicle.on_road,
         }
 
     def _is_terminated(self) -> bool:
-        return self.vehicle.crashed
+        return any(vehicle.crashed for vehicle in self.controlled_vehicles)
+
+    def _agent_is_terminal(self, vehicle: Vehicle) -> bool:
+        return vehicle.crashed
 
     def _is_truncated(self) -> bool:
         return self.time >= self.config["duration"]
@@ -324,29 +332,34 @@ class RoundaboutEnv(AbstractEnv):
         )
         self.road = road
 
-    def _make_vehicles(self) -> None:
-        """
-        Populate a road with several vehicles on the highway and on the merging lane, as well as an ego-vehicle.
+    def _make_controlled_vehicles(self) -> None:
+        """Add the controlled vehicles, one per access road and then in rows behind, crossing the roundabout."""
+        spacing = 20.0
+        access_roads = [("s", "n"), ("e", "w"), ("n", "s"), ("w", "e")]
+        self.controlled_vehicles = []
+        for i in range(self.config["controlled_vehicles"]):
+            entry, opposite = access_roads[i % len(access_roads)]
+            lane = self.road.network.get_lane((f"{entry}er", f"{entry}es", 0))
+            longitudinal = lane.length - 2.5 - spacing * (i // len(access_roads))
+            vehicle = self.action_type.vehicle_class(
+                self.road,
+                lane.position(longitudinal, 0.0),
+                speed=8.0,
+                heading=lane.heading_at(longitudinal),
+            )
+            try:
+                vehicle.plan_route_to(f"{opposite}xs")
+            except AttributeError:
+                pass
+            self.road.vehicles.append(vehicle)
+            self.controlled_vehicles.append(vehicle)
 
-        :return: the ego-vehicle
-        """
+    def _make_vehicles(self) -> None:
+        """Populate a road with several vehicles in the roundabout and entering it, and controlled vehicles."""
         position_deviation = 2.0
         speed_deviation = 2.0
 
-        # Ego-vehicle
-        ego_lane = self.road.network.get_lane(("ser", "ses", 0))
-        ego_vehicle = self.action_type.vehicle_class(
-            self.road,
-            ego_lane.position(125.0, 0.0),
-            speed=8.0,
-            heading=ego_lane.heading_at(140.0),
-        )
-        try:
-            ego_vehicle.plan_route_to("nxs")
-        except AttributeError:
-            pass
-        self.road.vehicles.append(ego_vehicle)
-        self.vehicle = ego_vehicle
+        self._make_controlled_vehicles()
 
         # Incoming vehicle
         destinations = ["exr", "sxr", "nxr"]
@@ -667,25 +680,7 @@ class RoundaboutGenericEnv(RoundaboutEnv):
         other_vehicles_type = utils.class_from_path(self.config["other_vehicles_type"])
         destinations = ["exr", "sxr", "nxr", "wxr"]
 
-        ego_lane_id = ("ser", "ses", 0)
-        ego_lane = self.road.network.get_lane(ego_lane_id)
-        ego_longitudinal = ego_lane.length - 2.5  # Placed at end of straight lane
-
-        ego_vehicle = self.action_type.vehicle_class(
-            self.road,
-            ego_lane.position(ego_longitudinal, 0.0),
-            speed=8.0,
-            heading=ego_lane.heading_at(ego_longitudinal),
-        )
-        try:
-            ego_vehicle.plan_route_to("nxs")
-        except AttributeError:
-            pass
-        self.road.vehicles.append(ego_vehicle)
-        self.vehicle = ego_vehicle
-
-        spawned_positions = {}
-        spawned_positions[ego_lane_id] = [ego_longitudinal]
+        self._make_controlled_vehicles()
 
         spawn_lanes = [
             ("we", "sx"),
@@ -697,8 +692,7 @@ class RoundaboutGenericEnv(RoundaboutEnv):
             ("wer", "wes"),
         ]
 
-        spawned_points = []
-        spawned_points.append(ego_lane.position(ego_longitudinal, 0.0))
+        spawned_points = [vehicle.position for vehicle in self.controlled_vehicles]
         safe_distance = 7.0  # safe distance to spawn vehicles from each other
         tries = 10  # number of times it tries to spawn a vehicle
         for _ in range(vehicle_count):
