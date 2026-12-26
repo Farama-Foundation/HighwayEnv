@@ -1,9 +1,11 @@
 import pygame
+import pytest
 
 from highway_env.envs.random_road_env import RandomRoadEnv
 
 
 def test_random_road_env():
+    pytest.importorskip("noise")
     env = RandomRoadEnv(render_mode="human")
 
     pygame.init()

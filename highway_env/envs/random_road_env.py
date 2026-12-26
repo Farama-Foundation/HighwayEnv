@@ -3,6 +3,7 @@ from itertools import chain
 from typing import cast
 
 import numpy as np
+from gymnasium.error import DependencyNotInstalled
 
 from highway_env.envs.common.abstract import AbstractEnv, Observation
 from highway_env.envs.common.action import Action, action_factory
@@ -236,6 +237,8 @@ class RandomRoadEnv(AbstractEnv):
                 lanes = generate_random_lanes(
                     self.np_random, self.config["generation_params"]
                 )
+            except DependencyNotInstalled:
+                raise
             except Exception as e:
                 raise RuntimeError(
                     "Fatal error encountered when generating road network."

@@ -12,6 +12,12 @@ Generates arbitrary road networks of any size defined by the raw boundary points
 
 ## Use
 
+Install the optional dependency before using procedural road generation:
+
+```bash
+pip install "highway-env[random-road]"
+```
+
 ```python
 import numpy as np
 

@@ -20,6 +20,12 @@ The rules are minimal:
 
 ## Usage
 
+Install the optional dependency before using procedural road generation:
+
+```bash
+pip install "highway-env[random-road]"
+```
+
 ```python
 env = gym.make("random-road-v0")
 env.reset()
