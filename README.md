@@ -5,23 +5,23 @@
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 <p align="center">
-    <a href="https://highway-env.farama.org/" target="_blank">
-        <picture>
+  <a href="https://highway-env.farama.org/">
+    <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/highway-text-transparent-white.png">
       <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/highway-text-transparent.png">
       <img alt="HighwayEnv" src="https://raw.githubusercontent.com/Farama-Foundation/HighwayEnv/main/docs/_static/img/highway-text-transparent.png" width="500px">
     </picture>
-    </a>
+  </a>
 </p>
 
 <p align="center">
-    <img src="https://highway-env.farama.org/main/_static/animations/highway-env.gif"><br/>
+    <img src="https://highway-env.farama.org/main/_static/animations/highway-env.gif" alt="An agent navigating highway traffic"><br/>
     <em>An episode of one of the environments available in HighwayEnv.</em>
 </p>
 
 A collection of environments for autonomous driving and tactical decision-making tasks. Originally developed by [Edouard Leurent](https://github.com/eleurent) and currently maintained by [Jin Huang](https://github.com/Trenza1ore).
 
-The documentation website is at [highway-env.farama.org](https://highway-env.farama.org), and we have a public discord server (which we also use to coordinate development work) that you can join here: https://discord.gg/bnJ6kubTg6
+[Documentation](https://highway-env.farama.org/) · [PyPI](https://pypi.org/project/highway-env/) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/Farama-Foundation/HighwayEnv/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
 
 ## Installation
 
@@ -42,7 +42,7 @@ We support **Linux** and **macOS** primarily, with **Windows** support maintaine
 
 ## Environments
 
-HighwayEnv includes 10 driving scenario families: `highway`, `intersection`, `exit`, `lane-keeping`, `merge`, `parking`, `racetrack`, `roundabout`, `two-way`, and `u-turn`, with several environments also offering fast, continuous-control, connected-lane, multi-agent, generic, large, or oval variants. The full list with descriptions and configuration options is available in the [documentation](https://highway-env.farama.org/main/environments/).
+HighwayEnv includes 11 driving scenario families: `highway`, `intersection`, `exit`, `lane-keeping`, `merge`, `parking`, `racetrack`, `random-road`, `roundabout`, `two-way`, and `u-turn`, with several environments also offering fast, continuous-control, connected-lane, multi-agent, generic, large, or oval variants. The full list with descriptions and configuration options is available in the [documentation](https://highway-env.farama.org/main/environments/).
 
 <details>
 <summary>Previews</summary>
@@ -92,15 +92,11 @@ env.close()
 
 See the [documentation](https://highway-env.farama.org/quickstart/) for more examples including how to train agents with Stable Baselines3 and Google Colab notebooks. For examples of trained agents (DQN, DDPG, Value Iteration, MCTS), see the [Agent Examples](https://highway-env.farama.org/content/algorithms/) page.
 
-## Documentation
-
-Read the [documentation online](https://farama-foundation.github.io/HighwayEnv/).
-
 ## Development Roadmap
 
 Here is the [roadmap](https://github.com/Farama-Foundation/HighwayEnv/issues/539) for future development work.
 
-## Citating
+## Citation
 
 If you use HighwayEnv in your work, please consider citing it with:
 
