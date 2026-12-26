@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from highway_env import utils
+from highway_env.vehicle.controller import MDPVehicle
 from highway_env.vehicle.kinematics import Vehicle
 
 
@@ -119,11 +120,11 @@ def compute_ttc_grid(
     """
     vehicle = vehicle or env.vehicle
     road_lanes = env.road.network.all_side_lanes(env.vehicle.lane_index)
+    target_speeds = MDPVehicle.get_target_speeds(vehicle)
     grid = np.zeros(
-        (vehicle.target_speeds.size, len(road_lanes), int(horizon / time_quantization))
+        (target_speeds.size, len(road_lanes), int(horizon / time_quantization))
     )
-    for speed_index in range(grid.shape[0]):
-        ego_speed = vehicle.index_to_speed(speed_index)
+    for speed_index, ego_speed in enumerate(target_speeds):
         for other in env.road.vehicles:
             if (other is vehicle) or (ego_speed == other.speed):
                 continue
@@ -140,7 +141,10 @@ def compute_ttc_grid(
                 if time_to_collision < 0:
                     continue
                 if env.road.network.is_connected_road(
-                    vehicle.lane_index, other.lane_index, route=vehicle.route, depth=3
+                    vehicle.lane_index,
+                    other.lane_index,
+                    route=getattr(vehicle, "route", None),
+                    depth=3,
                 ):
                     # Same road, or connected road with same number of lanes
                     if len(env.road.network.all_side_lanes(other.lane_index)) == len(
