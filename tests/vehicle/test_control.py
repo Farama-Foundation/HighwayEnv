@@ -1,8 +1,9 @@
+import numpy as np
 import pytest
 
 from highway_env.road.lane import StraightLane
 from highway_env.road.road import Road, RoadNetwork
-from highway_env.vehicle.controller import ControlledVehicle
+from highway_env.vehicle.controller import ControlledVehicle, MDPVehicle
 
 
 FPS = 15
@@ -52,3 +53,8 @@ def test_speed_control():
     assert v.speed == pytest.approx(20 + v.DELTA_SPEED, abs=0.5)
     assert v.position[1] == pytest.approx(0)
     assert v.lane_index[2] == 0
+
+
+def test_speed_to_index_default_single_speed(monkeypatch):
+    monkeypatch.setattr(MDPVehicle, "DEFAULT_TARGET_SPEEDS", np.array([25]))
+    assert MDPVehicle.speed_to_index_default(20) == 0

@@ -332,6 +332,8 @@ class MDPVehicle(ControlledVehicle):
         :param speed: an input speed [m/s]
         :return: the index of the closest speed allowed []
         """
+        if self.target_speeds.size == 1:
+            return np.int64(0)
         x = (speed - self.target_speeds[0]) / (
             self.target_speeds[-1] - self.target_speeds[0]
         )
@@ -353,6 +355,8 @@ class MDPVehicle(ControlledVehicle):
         :param speed: an input speed [m/s]
         :return: the index of the closest speed allowed []
         """
+        if cls.DEFAULT_TARGET_SPEEDS.size == 1:
+            return np.int64(0)
         x = (speed - cls.DEFAULT_TARGET_SPEEDS[0]) / (
             cls.DEFAULT_TARGET_SPEEDS[-1] - cls.DEFAULT_TARGET_SPEEDS[0]
         )
