@@ -4,7 +4,7 @@ import sys
 from gymnasium.envs.registration import register, registry
 
 
-__version__ = "1.12.2.dev0"
+__version__ = "1.12.2"
 
 try:
     from farama_notifications import notifications

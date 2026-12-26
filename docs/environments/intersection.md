@@ -47,6 +47,15 @@ env = gym.make("intersection-v0")
 
 See {ref}`road-neighbour-vehicles` for details.
 
+```{warning}
+In HighwayEnv v1.12.2 and other older versions affected by [#783](https://github.com/Farama-Foundation/HighwayEnv/issues/783),
+resetting any intersection environment changes the shared `IDMVehicle` defaults for following distance and acceleration.
+As a result, a new episode of another environment like `highway-v0` can differ in behaviour with the same seed depending on
+whether you have reset an intersection environment in the same Python process or not.
+
+This bug has been addressed in v1.12.3.
+```
+
 ## Default configuration
 
 ```python
