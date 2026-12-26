@@ -437,6 +437,25 @@
 </table>
 </div>
 </section>
+<section id="observation-space">
+<h2>Observation space<a class="headerlink" href="#observation-space" title="Link to this heading">¶</a></h2>
+<p>The default <code class="docutils literal notranslate"><span class="pre">KinematicsGoal</span></code> observation is goal-conditioned, for use with goal-based algorithms such as Hindsight Experience Replay (HER).
+The observation space is therefore a Gymnasium <code class="docutils literal notranslate"><span class="pre">Dict</span></code> space rather than a <code class="docutils literal notranslate"><span class="pre">Box</span></code> space, with <code class="docutils literal notranslate"><span class="pre">observation</span></code>, <code class="docutils literal notranslate"><span class="pre">achieved_goal</span></code> and <code class="docutils literal notranslate"><span class="pre">desired_goal</span></code> keys (see <a class="reference internal" href="../../observations/#observations"><span class="std std-ref">KinematicsGoal</span></a>).
+As a result, <code class="docutils literal notranslate"><span class="pre">env.observation_space.shape</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, and the shape of each component must be read from its key:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">&quot;parking-v0&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">observation_space</span><span class="p">[</span><span class="s2">&quot;observation&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (6,)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">observation_space</span><span class="p">[</span><span class="s2">&quot;achieved_goal&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (6,)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">observation_space</span><span class="p">[</span><span class="s2">&quot;desired_goal&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (6,)</span>
+</pre></div>
+</div>
+<p>For an agent that expects a flat array, the three components can be concatenated into a single <code class="docutils literal notranslate"><span class="pre">Box</span></code> space with Gymnasium’s <code class="docutils literal notranslate"><span class="pre">FlattenObservation</span></code> wrapper:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gymnasium.wrappers</span><span class="w"> </span><span class="kn">import</span> <span class="n">FlattenObservation</span>
+
+<span class="n">env</span> <span class="o">=</span> <span class="n">FlattenObservation</span><span class="p">(</span><span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">&quot;parking-v0&quot;</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">env</span><span class="o">.</span><span class="n">observation_space</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>  <span class="c1"># (18,)</span>
+</pre></div>
+</div>
+</section>
 <section id="default-configuration">
 <h2>Default configuration<a class="headerlink" href="#default-configuration" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
@@ -600,6 +619,7 @@ control their acceleration and steering so as to reach a given goal.</p>
 <li><a class="reference internal" href="#">Parking</a><ul>
 <li><a class="reference internal" href="#usage">Usage</a></li>
 <li><a class="reference internal" href="#versions">Versions</a></li>
+<li><a class="reference internal" href="#observation-space">Observation space</a></li>
 <li><a class="reference internal" href="#default-configuration">Default configuration</a></li>
 <li><a class="reference internal" href="#api">API</a><ul>
 <li><a class="reference internal" href="#highway_env.envs.parking_env.ParkingEnv"><code class="docutils literal notranslate"><span class="pre">ParkingEnv</span></code></a><ul>

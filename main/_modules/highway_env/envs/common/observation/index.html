@@ -522,19 +522,45 @@
 
 
 
+<div class="viewcode-block" id="TimeToCollisionObservation">
+<a class="viewcode-back" href="../../../../../observations/#highway_env.envs.common.observation.TimeToCollisionObservation">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">TimeToCollisionObservation</span><span class="p">(</span><span class="n">ObservationType</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    Observe the predicted time-to-collision with other vehicles.</span>
+
+<span class="sd">    The observation is an array of shape (3, 3, horizon * policy_frequency) with axes SPEED x LANES x TIME:</span>
+
+<span class="sd">    - SPEED: three of the observer vehicle&#39;s discrete ``target_speeds`` (see</span>
+<span class="sd">      :py:class:`~highway_env.vehicle.controller.MDPVehicle`), centred on its current ``speed_index``.</span>
+<span class="sd">      The edge bin is repeated when the vehicle is at its lowest or highest target speed.</span>
+<span class="sd">    - LANES: the left, current and right lanes of the observer vehicle. Lanes outside of the road are</span>
+<span class="sd">      filled with ones.</span>
+<span class="sd">    - TIME: time bins of duration 1 / policy_frequency seconds.</span>
+
+<span class="sd">    Since it relies on ``target_speeds``, this observation requires the ``DiscreteMetaAction`` action type.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">env</span><span class="p">:</span> <span class="n">AbstractEnv</span><span class="p">,</span> <span class="n">horizon</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        :param env: the environment to observe</span>
+<span class="sd">        :param horizon: the time horizon of the predictions, in seconds</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">env</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">horizon</span> <span class="o">=</span> <span class="n">horizon</span>
 
+<div class="viewcode-block" id="TimeToCollisionObservation.space">
+<a class="viewcode-back" href="../../../../../observations/#highway_env.envs.common.observation.TimeToCollisionObservation.space">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">space</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">spaces</span><span class="o">.</span><span class="n">Space</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">spaces</span><span class="o">.</span><span class="n">Box</span><span class="p">(</span>
                 <span class="n">shape</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">observe</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">low</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">high</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span>
             <span class="p">)</span>
         <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
-            <span class="k">return</span> <span class="n">spaces</span><span class="o">.</span><span class="n">Space</span><span class="p">()</span>
+            <span class="k">return</span> <span class="n">spaces</span><span class="o">.</span><span class="n">Space</span><span class="p">()</span></div>
 
+
+<div class="viewcode-block" id="TimeToCollisionObservation.observe">
+<a class="viewcode-back" href="../../../../../observations/#highway_env.envs.common.observation.TimeToCollisionObservation.observe">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">observe</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">env</span><span class="o">.</span><span class="n">road</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span>
@@ -559,7 +585,9 @@
         <span class="n">v0</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">observer_vehicle</span><span class="o">.</span><span class="n">speed_index</span> <span class="o">-</span> <span class="n">obs_speeds</span> <span class="o">//</span> <span class="mi">2</span>
         <span class="n">vf</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">observer_vehicle</span><span class="o">.</span><span class="n">speed_index</span> <span class="o">+</span> <span class="n">obs_speeds</span> <span class="o">//</span> <span class="mi">2</span>
         <span class="n">clamped_grid</span> <span class="o">=</span> <span class="n">padded_grid</span><span class="p">[</span><span class="n">v0</span> <span class="p">:</span> <span class="n">vf</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:]</span>
-        <span class="k">return</span> <span class="n">clamped_grid</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">clamped_grid</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span></div>
+</div>
+
 
 
 <div class="viewcode-block" id="KinematicObservation">

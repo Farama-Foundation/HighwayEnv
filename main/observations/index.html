@@ -668,25 +668,25 @@ vehicle and 0 for placeholders.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-none notranslate"><div class="highlight"><pre><span></span>[[ 1.          1.          0.04        1.          0.          1.
+<div class="output stream highlight-none notranslate"><div class="highlight"><pre><span></span>[[ 1.          1.          0.          1.          0.          1.
    0.        ]
- [ 1.          0.22052968  0.08       -0.17099062  0.          1.
+ [ 1.          0.21182169  0.12       -0.15240468  0.          1.
    0.        ]
- [ 1.          0.4210569   0.         -0.15593097  0.          1.
+ [ 1.          0.41787928  0.         -0.1893599   0.          1.
    0.        ]
- [ 1.          0.64549583  0.04       -0.13501166  0.          1.
+ [ 1.          0.61537117  0.12       -0.19698505  0.          1.
    0.        ]
- [ 1.          0.8578808   0.08       -0.07421343  0.          1.
+ [ 1.          0.83360577  0.12       -0.05702467  0.          1.
    0.        ]
- [ 1.          1.          0.04       -0.14236085  0.          1.
+ [ 1.          1.          0.12       -0.15249307  0.          1.
    0.        ]
- [ 1.          1.          0.08       -0.07930458  0.          1.
+ [ 1.          1.          0.         -0.15374833  0.          1.
    0.        ]
- [ 1.          1.          0.         -0.19760571  0.          1.
+ [ 1.          1.          0.         -0.05475783  0.          1.
    0.        ]
- [ 1.          1.          0.04       -0.19051526  0.          1.
+ [ 1.          1.          0.08       -0.0852764   0.          1.
    0.        ]
- [ 1.          1.          0.08       -0.07525955  0.          1.
+ [ 1.          1.          0.12       -0.06501693  0.          1.
    0.        ]
  [ 0.          0.          0.          0.          0.          0.
    0.        ]
@@ -866,8 +866,15 @@ The grid size and resolution is defined by the <code class="docutils literal not
 </section>
 <section id="time-to-collision">
 <h2>Time to collision<a class="headerlink" href="#time-to-collision" title="Link to this heading">¶</a></h2>
-<p>The <code class="xref py py-class docutils literal notranslate"><span class="pre">TimeToCollisionObservation</span></code> is a <span class="math notranslate nohighlight">\(V\times L\times H\)</span> array, that represents the predicted time-to-collision of observed vehicles on the same road as the ego-vehicle.
-These predictions are performed for <span class="math notranslate nohighlight">\(V\)</span> different values of the ego-vehicle speed, <span class="math notranslate nohighlight">\(L\)</span> lanes on the road around the current lane, and represented as one-hot encodings over <span class="math notranslate nohighlight">\(H\)</span> discretised time values (bins), with 1s steps.</p>
+<p>The <a class="reference internal" href="#highway_env.envs.common.observation.TimeToCollisionObservation" title="highway_env.envs.common.observation.TimeToCollisionObservation"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeToCollisionObservation</span></code></a> is a <span class="math notranslate nohighlight">\(V\times L\times H\)</span> array, that represents the predicted time-to-collision of observed vehicles on the same road as the ego-vehicle.
+These predictions are performed for <span class="math notranslate nohighlight">\(V\)</span> different values of the ego-vehicle speed, <span class="math notranslate nohighlight">\(L\)</span> lanes on the road around the current lane, and represented as one-hot encodings over <span class="math notranslate nohighlight">\(H\)</span> discretised time values (bins).</p>
+<p>The three dimensions are defined as follows:</p>
+<ul class="simple">
+<li><p><strong>Speeds (<span class="math notranslate nohighlight">\(V = 3\)</span>).</strong> The speed values are not hardcoded: they are taken from the discrete <code class="docutils literal notranslate"><span class="pre">target_speeds</span></code> of the ego-vehicle, which is an <a class="reference internal" href="../dynamics/vehicle/controller/#highway_env.vehicle.controller.MDPVehicle" title="highway_env.vehicle.controller.MDPVehicle"><code class="xref py py-class docutils literal notranslate"><span class="pre">MDPVehicle</span></code></a>. These are the speed levels reachable with the <code class="docutils literal notranslate"><span class="pre">FASTER</span></code> and <code class="docutils literal notranslate"><span class="pre">SLOWER</span></code> meta-actions, set through the <code class="docutils literal notranslate"><span class="pre">target_speeds</span></code> parameter of the <a class="reference internal" href="../actions/#highway_env.envs.common.action.DiscreteMetaAction" title="highway_env.envs.common.action.DiscreteMetaAction"><code class="xref py py-class docutils literal notranslate"><span class="pre">DiscreteMetaAction</span></code></a> action type (by default <span class="math notranslate nohighlight">\(20\)</span>, <span class="math notranslate nohighlight">\(25\)</span> and <span class="math notranslate nohighlight">\(30\)</span> m/s). A time-to-collision grid is computed for every target speed, then cropped to the 3 bins centred on the ego-vehicle’s current <code class="docutils literal notranslate"><span class="pre">speed_index</span></code>: the middle bin is the target speed the ego-vehicle is currently tracking, and the other two are the next slower and faster target speeds. When the ego-vehicle is already at the lowest (or highest) target speed, the edge bin is repeated. Note that the ego-vehicle’s actual <code class="docutils literal notranslate"><span class="pre">speed</span></code> may differ from its target speed while it is accelerating or braking.</p></li>
+<li><p><strong>Lanes (<span class="math notranslate nohighlight">\(L = 3\)</span>).</strong> The left lane, the current lane and the right lane of the ego-vehicle. Lanes that do not exist (e.g. the left lane when driving on the leftmost lane) are filled with ones, i.e. treated as an imminent collision.</p></li>
+<li><p><strong>Time (<span class="math notranslate nohighlight">\(H\)</span>).</strong> <span class="math notranslate nohighlight">\(H = \text{horizon} \times \text{policy\_frequency}\)</span> bins, each one lasting <span class="math notranslate nohighlight">\(1 / \text{policy\_frequency}\)</span> seconds. With the default <code class="docutils literal notranslate"><span class="pre">policy_frequency</span></code> of 1 Hz, each bin is 1s long.</p></li>
+</ul>
+<p>Since the speed axis relies on the <code class="docutils literal notranslate"><span class="pre">target_speeds</span></code> of the ego-vehicle, this observation must be used with the <a class="reference internal" href="../actions/#highway_env.envs.common.action.DiscreteMetaAction" title="highway_env.envs.common.action.DiscreteMetaAction"><code class="xref py py-class docutils literal notranslate"><span class="pre">DiscreteMetaAction</span></code></a> action type.</p>
 <p>For instance, consider a vehicle at 25m on the right-lane of the ego-vehicle and driving at 15 m/s. Using <span class="math notranslate nohighlight">\(V=3,\, L = 3\,H = 10\)</span>, with ego-speed of {<span class="math notranslate nohighlight">\(15\)</span> m/s, <span class="math notranslate nohighlight">\(20\)</span> m/s and <span class="math notranslate nohighlight">\(25\)</span> m/s}, the predicted time-to-collisions are <span class="math notranslate nohighlight">\(\infty,\,5s,\,2.5s\)</span> and the corresponding observation is</p>
 <div class="table-wrapper docutils container" id="id5">
 <table class="docutils align-default" id="id5">
@@ -993,8 +1000,12 @@ These predictions are performed for <span class="math notranslate nohighlight">\
 <section id="example-configuration-time-to-collision">
 <h3>Example configuration (time to collision)<a class="headerlink" href="#example-configuration-time-to-collision" title="Link to this heading">¶</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="s2">&quot;observation&quot;</span><span class="p">:</span> <span class="p">{</span>
-    <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;TimeToCollision&quot;</span>
+    <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;TimeToCollision&quot;</span><span class="p">,</span>
     <span class="s2">&quot;horizon&quot;</span><span class="p">:</span> <span class="mi">10</span>
+<span class="p">},</span>
+<span class="s2">&quot;action&quot;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;DiscreteMetaAction&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;target_speeds&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">20</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">30</span><span class="p">]</span>  <span class="c1"># speed levels of the TTC grid, in m/s</span>
 <span class="p">},</span>
 </pre></div>
 </div>
@@ -1183,6 +1194,38 @@ These predictions are performed for <span class="math notranslate nohighlight">\
 </div>
 </section>
 </section>
+<section id="kinematicsgoal">
+<h2>KinematicsGoal<a class="headerlink" href="#kinematicsgoal" title="Link to this heading">¶</a></h2>
+<p>The <a class="reference internal" href="#highway_env.envs.common.observation.KinematicsGoalObservation" title="highway_env.envs.common.observation.KinematicsGoalObservation"><code class="xref py py-class docutils literal notranslate"><span class="pre">KinematicsGoalObservation</span></code></a> is a goal-conditioned observation, used in the <a class="reference internal" href="../environments/parking/#environments-parking"><span class="std std-ref">parking</span></a> environment.
+It follows the format of goal-based environments, which is required by goal-conditioned algorithms such as Hindsight Experience Replay (HER).</p>
+<p>Its observation space is a Gymnasium <code class="docutils literal notranslate"><span class="pre">Dict</span></code> space with three keys, each holding an array of the observed <code class="docutils literal notranslate"><span class="pre">features</span></code> of a single vehicle, divided by <code class="docutils literal notranslate"><span class="pre">scales</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">observation</span></code>: the features of the ego-vehicle;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">achieved_goal</span></code>: the features of the ego-vehicle, i.e. the goal it has currently achieved;</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">desired_goal</span></code>: the features of the goal the ego-vehicle must reach.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>A <code class="docutils literal notranslate"><span class="pre">Dict</span></code> space has no <code class="docutils literal notranslate"><span class="pre">shape</span></code> attribute: <code class="docutils literal notranslate"><span class="pre">env.observation_space.shape</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>.
+The shape of each component can be read with e.g. <code class="docutils literal notranslate"><span class="pre">env.observation_space[&quot;observation&quot;].shape</span></code>.
+To use an agent that expects a flat array instead, wrap the environment with Gymnasium’s <code class="docutils literal notranslate"><span class="pre">FlattenObservation</span></code> wrapper, which concatenates the three components into a single <code class="docutils literal notranslate"><span class="pre">Box</span></code> space.</p>
+</div>
+<section id="example-configuration-kinematicsgoal">
+<h3>Example configuration (KinematicsGoal)<a class="headerlink" href="#example-configuration-kinematicsgoal" title="Link to this heading">¶</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="s2">&quot;observation&quot;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;KinematicsGoal&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;features&quot;</span><span class="p">:</span> <span class="p">[</span><span class="s1">&#39;x&#39;</span><span class="p">,</span> <span class="s1">&#39;y&#39;</span><span class="p">,</span> <span class="s1">&#39;vx&#39;</span><span class="p">,</span> <span class="s1">&#39;vy&#39;</span><span class="p">,</span> <span class="s1">&#39;cos_h&#39;</span><span class="p">,</span> <span class="s1">&#39;sin_h&#39;</span><span class="p">],</span>
+    <span class="s2">&quot;scales&quot;</span><span class="p">:</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span>
+    <span class="s2">&quot;normalize&quot;</span><span class="p">:</span> <span class="kc">False</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Requires that the ego-vehicle has a goal attribute</p>
+</div>
+</section>
+</section>
 <section id="dict">
 <h2>Dict<a class="headerlink" href="#dict" title="Link to this heading">¶</a></h2>
 <p>The <a class="reference internal" href="#highway_env.envs.common.observation.DictObservation" title="highway_env.envs.common.observation.DictObservation"><code class="xref py py-class docutils literal notranslate"><span class="pre">DictObservation</span></code></a> composes several named observation types into a Gymnasium <code class="docutils literal notranslate"><span class="pre">Dict</span></code> space.</p>
@@ -1229,6 +1272,42 @@ Example of observation dictionary in the environment config:</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="highway_env.envs.common.observation.GrayscaleObservation.observe">
 <span class="sig-name descname"><span class="pre">observe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../_modules/highway_env/envs/common/observation/#GrayscaleObservation.observe"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#highway_env.envs.common.observation.GrayscaleObservation.observe" title="Link to this definition">¶</a></dt>
+<dd><p>Get an observation of the environment state.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="highway_env.envs.common.observation.TimeToCollisionObservation">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">highway_env.envs.common.observation.</span></span><span class="sig-name descname"><span class="pre">TimeToCollisionObservation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">env</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../make_your_own/#highway_env.envs.common.abstract.AbstractEnv" title="highway_env.envs.common.abstract.AbstractEnv"><span class="pre">AbstractEnv</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">horizon</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/highway_env/envs/common/observation/#TimeToCollisionObservation"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#highway_env.envs.common.observation.TimeToCollisionObservation" title="Link to this definition">¶</a></dt>
+<dd><p>Observe the predicted time-to-collision with other vehicles.</p>
+<p>The observation is an array of shape (3, 3, horizon * policy_frequency) with axes SPEED x LANES x TIME:</p>
+<ul class="simple">
+<li><p>SPEED: three of the observer vehicle’s discrete <code class="docutils literal notranslate"><span class="pre">target_speeds</span></code> (see
+<a class="reference internal" href="../dynamics/vehicle/controller/#highway_env.vehicle.controller.MDPVehicle" title="highway_env.vehicle.controller.MDPVehicle"><code class="xref py py-class docutils literal notranslate"><span class="pre">MDPVehicle</span></code></a>), centred on its current <code class="docutils literal notranslate"><span class="pre">speed_index</span></code>.
+The edge bin is repeated when the vehicle is at its lowest or highest target speed.</p></li>
+<li><p>LANES: the left, current and right lanes of the observer vehicle. Lanes outside of the road are
+filled with ones.</p></li>
+<li><p>TIME: time bins of duration 1 / policy_frequency seconds.</p></li>
+</ul>
+<p>Since it relies on <code class="docutils literal notranslate"><span class="pre">target_speeds</span></code>, this observation requires the <code class="docutils literal notranslate"><span class="pre">DiscreteMetaAction</span></code> action type.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>env</strong> – the environment to observe</p></li>
+<li><p><strong>horizon</strong> – the time horizon of the predictions, in seconds</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="highway_env.envs.common.observation.TimeToCollisionObservation.space">
+<span class="sig-name descname"><span class="pre">space</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Space</span></span></span><a class="reference internal" href="../_modules/highway_env/envs/common/observation/#TimeToCollisionObservation.space"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#highway_env.envs.common.observation.TimeToCollisionObservation.space" title="Link to this definition">¶</a></dt>
+<dd><p>Get the observation space.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="highway_env.envs.common.observation.TimeToCollisionObservation.observe">
+<span class="sig-name descname"><span class="pre">observe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ndarray</span></span></span><a class="reference internal" href="../_modules/highway_env/envs/common/observation/#TimeToCollisionObservation.observe"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#highway_env.envs.common.observation.TimeToCollisionObservation.observe" title="Link to this definition">¶</a></dt>
 <dd><p>Get an observation of the environment state.</p>
 </dd></dl>
 
@@ -1690,6 +1769,10 @@ relative to the agent’s own position and heading.</p>
 <li><a class="reference internal" href="#example-configuration-relativegoal">Example configuration (RelativeGoal)</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#kinematicsgoal">KinematicsGoal</a><ul>
+<li><a class="reference internal" href="#example-configuration-kinematicsgoal">Example configuration (KinematicsGoal)</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#dict">Dict</a><ul>
 <li><a class="reference internal" href="#example-configuration-dict">Example configuration (Dict)</a></li>
 </ul>
@@ -1698,6 +1781,11 @@ relative to the agent’s own position and heading.</p>
 <li><a class="reference internal" href="#highway_env.envs.common.observation.GrayscaleObservation"><code class="docutils literal notranslate"><span class="pre">GrayscaleObservation</span></code></a><ul>
 <li><a class="reference internal" href="#highway_env.envs.common.observation.GrayscaleObservation.space"><code class="docutils literal notranslate"><span class="pre">GrayscaleObservation.space()</span></code></a></li>
 <li><a class="reference internal" href="#highway_env.envs.common.observation.GrayscaleObservation.observe"><code class="docutils literal notranslate"><span class="pre">GrayscaleObservation.observe()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#highway_env.envs.common.observation.TimeToCollisionObservation"><code class="docutils literal notranslate"><span class="pre">TimeToCollisionObservation</span></code></a><ul>
+<li><a class="reference internal" href="#highway_env.envs.common.observation.TimeToCollisionObservation.space"><code class="docutils literal notranslate"><span class="pre">TimeToCollisionObservation.space()</span></code></a></li>
+<li><a class="reference internal" href="#highway_env.envs.common.observation.TimeToCollisionObservation.observe"><code class="docutils literal notranslate"><span class="pre">TimeToCollisionObservation.observe()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#highway_env.envs.common.observation.KinematicObservation"><code class="docutils literal notranslate"><span class="pre">KinematicObservation</span></code></a><ul>

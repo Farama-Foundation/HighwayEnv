@@ -11,6 +11,7 @@
   * [LaneLidar](observations/index.md#lanelidar)
   * [Navigation](observations/index.md#navigation)
   * [RelativeGoal](observations/index.md#relativegoal)
+  * [KinematicsGoal](observations/index.md#kinematicsgoal)
   * [Dict](observations/index.md#dict)
   * [API](observations/index.md#module-highway_env.envs.common.observation)
 * [Actions](actions/index.md)

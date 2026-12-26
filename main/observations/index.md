@@ -127,23 +127,23 @@ print(obs)
 ```none
 [[ 1.          1.          0.          1.          0.          1.
    0.        ]
- [ 1.          0.22943595  0.04       -0.09752796  0.          1.
+ [ 1.          0.21481407  0.04       -0.19734375  0.          1.
    0.        ]
- [ 1.          0.43495592  0.08       -0.18224739  0.          1.
+ [ 1.          0.40531707  0.12       -0.106385    0.          1.
    0.        ]
- [ 1.          0.6262994   0.08       -0.10584071  0.          1.
+ [ 1.          0.5973365   0.04       -0.18281598  0.          1.
    0.        ]
- [ 1.          0.8247051   0.08       -0.08797114  0.          1.
+ [ 1.          0.80114275  0.08       -0.06057813  0.          1.
    0.        ]
- [ 1.          1.          0.         -0.1994798   0.          1.
+ [ 1.          1.          0.         -0.17292997  0.          1.
    0.        ]
- [ 1.          1.          0.12       -0.12458043  0.          1.
+ [ 1.          1.          0.         -0.14703406  0.          1.
    0.        ]
- [ 1.          1.          0.04       -0.1998686   0.          1.
+ [ 1.          1.          0.12       -0.07960418  0.          1.
    0.        ]
- [ 1.          1.          0.12       -0.11890551  0.          1.
+ [ 1.          1.          0.         -0.16792297  0.          1.
    0.        ]
- [ 1.          1.          0.         -0.10573491  0.          1.
+ [ 1.          1.          0.04       -0.19693892  0.          1.
    0.        ]
  [ 0.          0.          0.          0.          0.          0.
    0.        ]
@@ -276,8 +276,16 @@ The corresponding $v_x$ feature may look like this:
 
 ## Time to collision
 
-The `TimeToCollisionObservation` is a $V\times L\times H$ array, that represents the predicted time-to-collision of observed vehicles on the same road as the ego-vehicle.
-These predictions are performed for $V$ different values of the ego-vehicle speed, $L$ lanes on the road around the current lane, and represented as one-hot encodings over $H$ discretised time values (bins), with 1s steps.
+The [`TimeToCollisionObservation`](#highway_env.envs.common.observation.TimeToCollisionObservation) is a $V\times L\times H$ array, that represents the predicted time-to-collision of observed vehicles on the same road as the ego-vehicle.
+These predictions are performed for $V$ different values of the ego-vehicle speed, $L$ lanes on the road around the current lane, and represented as one-hot encodings over $H$ discretised time values (bins).
+
+The three dimensions are defined as follows:
+
+- **Speeds ($V = 3$).** The speed values are not hardcoded: they are taken from the discrete `target_speeds` of the ego-vehicle, which is an [`MDPVehicle`](../dynamics/vehicle/controller.md#highway_env.vehicle.controller.MDPVehicle). These are the speed levels reachable with the `FASTER` and `SLOWER` meta-actions, set through the `target_speeds` parameter of the [`DiscreteMetaAction`](../actions/index.md#highway_env.envs.common.action.DiscreteMetaAction) action type (by default $20$, $25$ and $30$ m/s). A time-to-collision grid is computed for every target speed, then cropped to the 3 bins centred on the ego-vehicle’s current `speed_index`: the middle bin is the target speed the ego-vehicle is currently tracking, and the other two are the next slower and faster target speeds. When the ego-vehicle is already at the lowest (or highest) target speed, the edge bin is repeated. Note that the ego-vehicle’s actual `speed` may differ from its target speed while it is accelerating or braking.
+- **Lanes ($L = 3$).** The left lane, the current lane and the right lane of the ego-vehicle. Lanes that do not exist (e.g. the left lane when driving on the leftmost lane) are filled with ones, i.e. treated as an imminent collision.
+- **Time ($H$).** $H = \text{horizon} \times \text{policy\_frequency}$ bins, each one lasting $1 / \text{policy\_frequency}$ seconds. With the default `policy_frequency` of 1 Hz, each bin is 1s long.
+
+Since the speed axis relies on the `target_speeds` of the ego-vehicle, this observation must be used with the [`DiscreteMetaAction`](../actions/index.md#highway_env.envs.common.action.DiscreteMetaAction) action type.
 
 For instance, consider a vehicle at 25m on the right-lane of the ego-vehicle and driving at 15 m/s. Using $V=3,\, L = 3\,H = 10$, with ego-speed of {$15$ m/s, $20$ m/s and $25$ m/s}, the predicted time-to-collisions are $\infty,\,5s,\,2.5s$ and the corresponding observation is
 
@@ -308,8 +316,12 @@ The top row corresponds to the left-lane, the middle row corresponds to the lane
 
 ```python
 "observation": {
-    "type": "TimeToCollision"
+    "type": "TimeToCollision",
     "horizon": 10
+},
+"action": {
+    "type": "DiscreteMetaAction",
+    "target_speeds": [20, 25, 30]  # speed levels of the TTC grid, in m/s
 },
 ```
 
@@ -478,6 +490,36 @@ If you enable `normalize`, the body offsets are divided by `distance_scale`.
 #### NOTE
 Requires that the ego-vehicle has a goal attribute
 
+## KinematicsGoal
+
+The [`KinematicsGoalObservation`](#highway_env.envs.common.observation.KinematicsGoalObservation) is a goal-conditioned observation, used in the [parking](../environments/parking.md#environments-parking) environment.
+It follows the format of goal-based environments, which is required by goal-conditioned algorithms such as Hindsight Experience Replay (HER).
+
+Its observation space is a Gymnasium `Dict` space with three keys, each holding an array of the observed `features` of a single vehicle, divided by `scales`:
+
+- `observation`: the features of the ego-vehicle;
+- `achieved_goal`: the features of the ego-vehicle, i.e. the goal it has currently achieved;
+- `desired_goal`: the features of the goal the ego-vehicle must reach.
+
+#### NOTE
+A `Dict` space has no `shape` attribute: `env.observation_space.shape` is `None`.
+The shape of each component can be read with e.g. `env.observation_space["observation"].shape`.
+To use an agent that expects a flat array instead, wrap the environment with Gymnasium’s `FlattenObservation` wrapper, which concatenates the three components into a single `Box` space.
+
+### Example configuration (KinematicsGoal)
+
+```python
+"observation": {
+    "type": "KinematicsGoal",
+    "features": ['x', 'y', 'vx', 'vy', 'cos_h', 'sin_h'],
+    "scales": [100, 100, 5, 5, 1, 1],
+    "normalize": False
+}
+```
+
+#### NOTE
+Requires that the ego-vehicle has a goal attribute
+
 ## Dict
 
 The [`DictObservation`](#highway_env.envs.common.observation.DictObservation) composes several named observation types into a Gymnasium `Dict` space.
@@ -520,6 +562,33 @@ Example of observation dictionary in the environment config:
 ```
 
 #### space() → Box
+
+Get the observation space.
+
+#### observe() → ndarray
+
+Get an observation of the environment state.
+
+### *class* highway_env.envs.common.observation.TimeToCollisionObservation(env: [AbstractEnv](../make_your_own.md#highway_env.envs.common.abstract.AbstractEnv), horizon: int = 10, \*\*kwargs)
+
+Observe the predicted time-to-collision with other vehicles.
+
+The observation is an array of shape (3, 3, horizon \* policy_frequency) with axes SPEED x LANES x TIME:
+
+- SPEED: three of the observer vehicle’s discrete `target_speeds` (see
+  [`MDPVehicle`](../dynamics/vehicle/controller.md#highway_env.vehicle.controller.MDPVehicle)), centred on its current `speed_index`.
+  The edge bin is repeated when the vehicle is at its lowest or highest target speed.
+- LANES: the left, current and right lanes of the observer vehicle. Lanes outside of the road are
+  filled with ones.
+- TIME: time bins of duration 1 / policy_frequency seconds.
+
+Since it relies on `target_speeds`, this observation requires the `DiscreteMetaAction` action type.
+
+* **Parameters:**
+  * **env** – the environment to observe
+  * **horizon** – the time horizon of the predictions, in seconds
+
+#### space() → Space
 
 Get the observation space.
 
