@@ -4,63 +4,57 @@ import numpy as np
 import pytest
 
 from highway_env.road.generation.generator import default_params, generate_random_lanes
-from highway_env.road.lane import PolyLane
+from highway_env.road.lane import AbstractLane, PolyLane
 from highway_env.road.partitioned_road import PartitionedRoadNetwork
 from highway_env.road.road import LineType, RoadNetwork
 
 
-TIME_TRIALS = 100
+TRIALS = 100
 
 
-def test_partitioned_road_network():
+@pytest.mark.parametrize("target_num_endpoints", [2, 4, 8, 16, 32, 64, 128, 256])
+def test_partitioned_road_network(target_num_endpoints, monkeypatch):
     pytest.importorskip("noise")
     generation_params = default_params()
     generation_params["disable_prints"] = True
-
-    target_num_endpoints = 2
-    while target_num_endpoints <= 256:
-        generation_params["target_num_endpoints"] = target_num_endpoints
-        print(f"\ntarget_num_endpoints = {target_num_endpoints}")
-        lanes = generate_random_lanes(np.random.default_rng(), generation_params)
-
-        avg_elapsed_regular, avg_elapsed_partitioned = assess_get_closest_index(lanes)
-        print("RoadNetwork v. PartitionedRoadNetwork: get_closest_lane_index")
-        print(
-            f"RoadNetwork avg elapsed time:\t{round(1000 * avg_elapsed_regular, 2)} ms"
-        )
-        print(
-            f"PartitionedRoadNetwork avg elapsed time:\t{round(1000 * avg_elapsed_partitioned, 2)} ms"
-        )
-        assert (
-            avg_elapsed_partitioned < avg_elapsed_regular
-        ), "get_closest_index under PartitionedRoadNetwork was not faster than regular RoadNetwork"
-
-        target_num_endpoints *= 2
-
-
-def assess_get_closest_index(lanes):
-    partitioned_net = create_partitioned_network(lanes)
+    generation_params["target_num_endpoints"] = target_num_endpoints
+    lanes = generate_random_lanes(np.random.default_rng(), generation_params)
     regular_net = create_regular_network(lanes)
+    partitioned_net = create_partitioned_network(lanes)
 
     rng = np.random.default_rng()
-    avg_elapsed_regular = 0
-    avg_elapsed_partitioned = 0
-    for _ in range(TIME_TRIALS):
-        # Choosing a random centerpoint of a random lane
-        position = rng.choice(rng.choice(lanes).points)
-        heading = 0
+    # Choosing random centerpoints of random lanes
+    positions = [rng.choice(rng.choice(lanes).points) for _ in range(TRIALS)]
 
-        start_time = time.perf_counter()
-        regular_net.get_closest_lane_index(position, heading)
-        elapsed = time.perf_counter() - start_time
-        avg_elapsed_regular += elapsed / TIME_TRIALS
+    # In small networks the lookups take nearly the same time, so only the large ones are timed
+    if target_num_endpoints >= 128:
+        assert measure_time(partitioned_net, positions) < measure_time(
+            regular_net, positions
+        ), "get_closest_index under PartitionedRoadNetwork was not faster than regular RoadNetwork"
 
-        start_time = time.perf_counter()
-        partitioned_net.get_closest_lane_index(position, heading)
-        elapsed = time.perf_counter() - start_time
-        avg_elapsed_partitioned += elapsed / TIME_TRIALS
+    num_evaluated_lanes = 0
+    distance_with_heading = AbstractLane.distance_with_heading
 
-    return avg_elapsed_regular, avg_elapsed_partitioned
+    def counting_distance(self, *args, **kwargs):
+        nonlocal num_evaluated_lanes
+        num_evaluated_lanes += 1
+        return distance_with_heading(self, *args, **kwargs)
+
+    monkeypatch.setattr(AbstractLane, "distance_with_heading", counting_distance)
+    for position in positions:
+        num_evaluated_lanes = 0
+        regular_net.get_closest_lane_index(position, 0)
+        num_regular = num_evaluated_lanes
+        num_evaluated_lanes = 0
+        partitioned_net.get_closest_lane_index(position, 0)
+        assert 0 < num_evaluated_lanes < num_regular
+
+
+def measure_time(net, positions):
+    start_time = time.perf_counter()
+    for position in positions:
+        net.get_closest_lane_index(position, 0)
+    return time.perf_counter() - start_time
 
 
 def create_partitioned_network(lanes) -> PartitionedRoadNetwork:
