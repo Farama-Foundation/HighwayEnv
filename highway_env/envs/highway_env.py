@@ -117,7 +117,12 @@ class HighwayEnv(AbstractEnv):
         :param vehicle: the controlled vehicle
         :return: the corresponding reward
         """
-        rewards = self._agent_rewards(action, vehicle)
+        # The first controlled vehicle goes through _rewards(), so that subclasses overriding it keep their reward.
+        rewards = (
+            self._rewards(action)
+            if vehicle is self.vehicle
+            else self._agent_rewards(action, vehicle)
+        )
         reward = sum(
             self.config.get(name, 0) * reward for name, reward in rewards.items()
         )

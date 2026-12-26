@@ -235,3 +235,27 @@ def test_highway_multi_agent_offroad_terminal():
     assert not second.on_road
     assert base_env._is_terminated()
     env.close()
+
+
+def test_highway_reward_uses_overridden_rewards():
+    """Subclasses overriding _rewards() still change the reward of the ego-vehicle."""
+
+    class BonusHighwayEnv(HighwayEnv):
+        @classmethod
+        def default_config(cls):
+            config = super().default_config()
+            config.update({"bonus_reward": 100, "normalize_reward": False})
+            return config
+
+        def _rewards(self, action):
+            rewards = super()._rewards(action)
+            rewards["bonus_reward"] = 1
+            return rewards
+
+    env = BonusHighwayEnv()
+    env.reset(seed=0)
+    _obs, reward, _terminated, _truncated, info = env.step(1)
+    assert info["rewards"]["bonus_reward"] == 1
+    assert reward >= 100
+    assert info["agents_rewards"][0] == pytest.approx(reward)
+    env.close()
