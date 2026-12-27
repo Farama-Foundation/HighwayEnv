@@ -28,7 +28,7 @@ classifiers = [
 dependencies = [
     "gymnasium>=1.1.0",
     "farama-notifications>=0.0.1",
-    "numpy>=1.23.0",
+    "numpy>=2.0",
     "pygame-ce>=2.1.3",
     "matplotlib",
     "pandas",
