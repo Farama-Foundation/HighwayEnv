@@ -26,7 +26,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
-    "gymnasium>=1.0.0a2",
+    "gymnasium>=1.1.0",
     "farama-notifications>=0.0.1",
     "numpy>=1.23.0",
     "pygame-ce>=2.1.3",
