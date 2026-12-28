@@ -386,8 +386,13 @@ class RacetrackEnv(AbstractEnv):
                 if i == 0
                 else self.road.network.random_lane_index(rng)
             )
-            controlled_vehicle = self.action_type.vehicle_class.make_on_lane(
-                self.road, lane_index, speed=None, longitudinal=rng.uniform(20, 50)
+            longitudinal = rng.uniform(20, 50)
+            lane = self.road.network.get_lane(lane_index)
+            controlled_vehicle = self.action_type.vehicle_class(
+                self.road,
+                lane.position(longitudinal, 0),
+                lane.heading_at(longitudinal),
+                lane.speed_limit,
             )
 
             self.controlled_vehicles.append(controlled_vehicle)
@@ -1354,8 +1359,13 @@ class RacetrackEnvOval(RacetrackEnv):
                 if i == 0
                 else self.road.network.random_lane_index(rng)
             )
-            controlled_vehicle = self.action_type.vehicle_class.make_on_lane(
-                self.road, lane_index, speed=None, longitudinal=rng.uniform(20.0, 50.0)
+            longitudinal = rng.uniform(20.0, 50.0)
+            lane = self.road.network.get_lane(lane_index)
+            controlled_vehicle = self.action_type.vehicle_class(
+                self.road,
+                lane.position(longitudinal, 0),
+                lane.heading_at(longitudinal),
+                lane.speed_limit,
             )
 
             self.controlled_vehicles.append(controlled_vehicle)

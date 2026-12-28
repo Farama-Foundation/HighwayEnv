@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 
 import highway_env
+from highway_env.vehicle.controller import MDPVehicle
 
 
 gym.register_envs(highway_env)
@@ -66,6 +67,26 @@ def test_discrete_action_speed_range(lateral, speed_range, acceleration):
     finally:
         continuous_env.close()
         discrete_env.close()
+
+
+@pytest.mark.parametrize(
+    "env_name",
+    [
+        "racetrack-v1",
+        "racetrack-large-v1",
+        "racetrack-oval-v1",
+    ],
+)
+def test_racetrack_discrete_meta_action(env_name):
+    """Racetrack environments can be created with DiscreteMetaAction."""
+    env = gym.make(env_name, config={"action": {"type": "DiscreteMetaAction"}})
+    env.reset(seed=0)
+    assert isinstance(env.unwrapped.vehicle, MDPVehicle)
+    for _ in range(3):
+        action = env.action_space.sample()
+        obs, _, _, _, _ = env.step(action)
+        assert env.observation_space.contains(obs)
+    env.close()
 
 
 @pytest.mark.parametrize("invalid_value", [np.nan, np.inf, -np.inf])
