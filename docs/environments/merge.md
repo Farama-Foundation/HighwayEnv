@@ -31,6 +31,15 @@ env = gym.make("merge-v0")
 
 See {ref}`road-neighbour-vehicles` for details.
 
+## Rewards with several highway lanes
+
+In `merge-generic`, the rewards follow the `lanes_count` configuration (default: 2):
+
+- `right_lane_reward` is the ego-vehicle's lane index divided by `lanes_count - 1`, so it is 1 on the rightmost highway lane.
+- `merging_speed_reward` penalises slow vehicles on the merging lane, whose index is `lanes_count`.
+
+In earlier releases, both assumed 2 highway lanes. Results obtained with another `lanes_count` are not directly comparable.
+
 ## Default configuration
 
 ```python
