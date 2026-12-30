@@ -142,16 +142,21 @@ class RoadObject(ABC):
 
     # Just added for sake of compatibility
     def to_dict(self, origin_vehicle=None, observe_intentions=True):
+        long_off, lat_off, ang_off = self.lane_offset
         d = {
             "presence": 1,
             "x": self.position[0],
             "y": self.position[1],
             "vx": 0.0,
             "vy": 0.0,
+            "heading": self.heading,
             "cos_h": np.cos(self.heading),
             "sin_h": np.sin(self.heading),
             "cos_d": 0.0,
             "sin_d": 0.0,
+            "long_off": long_off,
+            "lat_off": lat_off,
+            "ang_off": ang_off,
         }
         if not observe_intentions:
             d["cos_d"] = d["sin_d"] = 0
@@ -168,6 +173,16 @@ class RoadObject(ABC):
     @property
     def velocity(self) -> np.ndarray:
         return self.speed * self.direction
+
+    @property
+    def lane_offset(self) -> np.ndarray:
+        """The longitudinal, lateral and angular offset to the current lane."""
+        if self.lane is not None:
+            long, lat = self.lane.local_coordinates(self.position)
+            ang = self.lane.local_angle(self.heading, long)
+            return np.array([long, lat, ang])
+        else:
+            return np.zeros((3,))
 
     def polygon(self) -> np.ndarray:
         points = np.array(

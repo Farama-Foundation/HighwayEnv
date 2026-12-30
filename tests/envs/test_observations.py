@@ -1,7 +1,9 @@
 import gymnasium as gym
+import numpy as np
 import pytest
 
 import highway_env
+from highway_env.vehicle.objects import Obstacle
 
 
 gym.register_envs(highway_env)
@@ -61,6 +63,32 @@ def test_kinematics_vehicles_count_one():
     assert env.observation_space.shape == (1, 5)
     assert obs.shape == (1, 5)
     assert env.observation_space.contains(obs)
+    env.close()
+
+
+def test_kinematics_obstacle_features():
+    # Regression: obstacles had no heading and lane offsets, so that these
+    # features were NaN as soon as an obstacle was observed.
+    features = ["presence", "x", "heading", "long_off", "lat_off", "ang_off"]
+    config = {
+        "observation": {
+            "type": "Kinematics",
+            "features": features,
+            "absolute": True,
+            "normalize": False,
+        }
+    }
+    env = gym.make("highway-v0", config=config)
+    env.reset(seed=0)
+    ego, road = env.unwrapped.vehicle, env.unwrapped.road
+    long, _ = ego.lane.local_coordinates(ego.position)
+    obstacle = Obstacle(road, ego.lane.position(long + 10, 0.5), heading=0.1)
+    road.vehicles = [ego]
+    road.objects = [obstacle]
+    obs = env.unwrapped.observation_type.observe()
+    np.testing.assert_allclose(
+        obs[1], [1, obstacle.position[0], 0.1, long + 10, 0.5, 0.1], rtol=1e-5
+    )
     env.close()
 
 

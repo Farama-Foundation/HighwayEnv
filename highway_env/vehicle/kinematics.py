@@ -227,15 +227,6 @@ class Vehicle(RoadObject):
         else:
             return np.zeros((2,))
 
-    @property
-    def lane_offset(self) -> np.ndarray:
-        if self.lane is not None:
-            long, lat = self.lane.local_coordinates(self.position)
-            ang = self.lane.local_angle(self.heading, long)
-            return np.array([long, lat, ang])
-        else:
-            return np.zeros((3,))
-
     def to_dict(
         self, origin_vehicle: Vehicle = None, observe_intentions: bool = True
     ) -> dict:
