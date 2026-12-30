@@ -27,6 +27,27 @@ def test_action_type(action_config):
     env.close()
 
 
+@pytest.mark.parametrize("env_id", ["two-way-v0", "merge-v1", "roundabout-v1"])
+@pytest.mark.parametrize("action_type", ["ContinuousAction", "DiscreteAction"])
+@pytest.mark.parametrize("observation_type", ["TimeToCollision", "Kinematics"])
+def test_low_level_action_types(env_id, action_type, observation_type):
+    """Environments accept vehicles without target speeds, target lane or route."""
+    config = {
+        "action": {"type": action_type},
+        "observation": {"type": observation_type},
+    }
+    env = gym.make(env_id, config=config)
+    env.reset(seed=0)
+    env.action_space.seed(0)
+    for _ in range(10):
+        obs, reward, terminated, truncated, _ = env.step(env.action_space.sample())
+        assert env.observation_space.contains(obs)
+        assert np.isfinite(reward)
+        if terminated or truncated:
+            env.reset()
+    env.close()
+
+
 @pytest.mark.parametrize("lateral", [False, True])
 @pytest.mark.parametrize(
     "speed_range, acceleration",

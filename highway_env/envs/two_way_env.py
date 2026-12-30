@@ -6,6 +6,7 @@ from highway_env import utils
 from highway_env.envs.common.abstract import AbstractEnv
 from highway_env.road.lane import LineType, StraightLane
 from highway_env.road.road import Road, RoadNetwork
+from highway_env.vehicle.controller import ControlledVehicle, MDPVehicle
 
 
 class TwoWayEnv(AbstractEnv):
@@ -49,13 +50,16 @@ class TwoWayEnv(AbstractEnv):
 
     def _rewards(self, action: int) -> dict[str, float]:
         neighbours = self.road.network.all_side_lanes(self.vehicle.lane_index)
+        lane = (
+            self.vehicle.target_lane_index[2]
+            if isinstance(self.vehicle, ControlledVehicle)
+            else self.vehicle.lane_index[2]
+        )
         return {
-            "high_speed_reward": self.vehicle.speed_index
-            / (self.vehicle.target_speeds.size - 1),
-            "left_lane_reward": (
-                len(neighbours) - 1 - self.vehicle.target_lane_index[2]
-            )
-            / (len(neighbours) - 1),
+            "high_speed_reward": MDPVehicle.get_speed_index(self.vehicle)
+            / (MDPVehicle.get_target_speeds(self.vehicle).size - 1),
+            "left_lane_reward": (len(neighbours) - 1 - lane)
+            / max(len(neighbours) - 1, 1),
         }
 
     def _is_terminated(self) -> bool:

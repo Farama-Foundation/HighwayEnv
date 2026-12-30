@@ -365,6 +365,16 @@ class MDPVehicle(ControlledVehicle):
         )
 
     @classmethod
+    def get_target_speeds(cls, vehicle: Vehicle) -> np.ndarray:
+        """
+        Get the speeds a vehicle can track, or the default ones if it does not track a list of speeds.
+
+        :param vehicle: a vehicle of any type
+        :return: the array of target speeds [m/s]
+        """
+        return getattr(vehicle, "target_speeds", cls.DEFAULT_TARGET_SPEEDS)
+
+    @classmethod
     def get_speed_index(cls, vehicle: Vehicle) -> int:
         return getattr(
             vehicle, "speed_index", cls.speed_to_index_default(vehicle.speed)
