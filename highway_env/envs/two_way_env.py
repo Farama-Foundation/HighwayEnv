@@ -50,6 +50,7 @@ class TwoWayEnv(AbstractEnv):
     def _rewards(self, action: int) -> dict[str, float]:
         neighbours = self.road.network.all_side_lanes(self.vehicle.lane_index)
         return {
+            "collision_reward": self.vehicle.crashed,
             "high_speed_reward": self.vehicle.speed_index
             / (self.vehicle.target_speeds.size - 1),
             "left_lane_reward": (

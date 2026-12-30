@@ -72,7 +72,9 @@ class UTurnEnv(AbstractEnv):
         }
 
     def _is_terminated(self) -> bool:
-        return self.vehicle.crashed
+        return self.vehicle.crashed or (
+            self.config["offroad_terminal"] and not self.vehicle.on_road
+        )
 
     def _is_truncated(self) -> bool:
         return self.time >= self.config["duration"]

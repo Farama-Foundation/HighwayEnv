@@ -4,7 +4,7 @@ import numpy as np
 
 from highway_env import utils
 from highway_env.envs.common.abstract import AbstractEnv
-from highway_env.envs.common.action import Action
+from highway_env.envs.common.action import Action, DiscreteMetaAction
 from highway_env.road.road import Road, RoadNetwork
 from highway_env.utils import near_split
 from highway_env.vehicle.controller import ControlledVehicle
@@ -135,6 +135,8 @@ class HighwayEnv(AbstractEnv):
             "collision_reward": float(self.vehicle.crashed),
             "right_lane_reward": lane / max(len(neighbours) - 1, 1),
             "high_speed_reward": np.clip(scaled_speed, 0, 1),
+            "lane_change_reward": isinstance(self.action_type, DiscreteMetaAction)
+            and "LANE" in self.action_type.actions[int(action)],
             "on_road_reward": float(self.vehicle.on_road),
         }
 
