@@ -1,4 +1,4 @@
-name: coverage (total)
+name: coverage
 
 on:
   push:
@@ -27,6 +27,21 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+      - name: Check diff size
+        if: github.event_name == 'pull_request'
+        id: diff_gate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          MIN_DIFF_LINES: 5
+        shell: bash
+        run: |
+          count=$(git diff --numstat "$BASE_SHA"...HEAD -- highway_env/ | awk '{sum += $1} END {print sum+0}')
+          echo "Added lines in highway_env/: $count"
+          if [ "$count" -gt "$MIN_DIFF_LINES" ]; then
+            echo "should_test=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Install OS dependencies
         run: |
           sudo apt-get update
@@ -38,4 +53,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --group test
       - name: Test with minimum total coverage
-        run: uv run pytest -n logical --cov=highway_env --cov-report=term --cov-fail-under=85
+        run: uv run pytest -n logical --cov=highway_env --cov-report=term --cov-report=xml --cov-fail-under=85
+      - name: Check diff coverage
+        if: ${{ !cancelled() && steps.diff_gate.outputs.should_test == 'true' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: uv run diff-cover coverage.xml --compare-branch="$BASE_SHA" --fail-under=80
