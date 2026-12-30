@@ -273,7 +273,9 @@ class CustomExtractor(BaseFeaturesExtractor):
 
 
 def make_configure_env(**kwargs):
-    env = gym.make(kwargs["id"], config=kwargs["config"])
+    env = gym.make(
+        kwargs["id"], config=kwargs["config"], render_mode=kwargs.get("render_mode")
+    )
     env.reset()
     return env
 
@@ -317,18 +319,18 @@ def display_vehicles_attention(
                 *color,
                 np.clip(lmap(attention[head], (0, 0.5), (100, 200)), 100, 200),
             )
-            if vehicle is env.vehicle:
+            if vehicle is env.unwrapped.vehicle:
                 pygame.draw.circle(
                     attention_surface,
                     color,
-                    sim_surface.vec2pix(env.vehicle.position),
+                    sim_surface.vec2pix(env.unwrapped.vehicle.position),
                     max(sim_surface.pix(width / 2), 1),
                 )
             else:
                 pygame.draw.line(
                     attention_surface,
                     color,
-                    sim_surface.vec2pix(env.vehicle.position),
+                    sim_surface.vec2pix(env.unwrapped.vehicle.position),
                     sim_surface.vec2pix(vehicle.position),
                     max(sim_surface.pix(width), 1),
                 )
@@ -343,7 +345,7 @@ def compute_vehicles_attention(env, model):
     ego, others, mask = model.policy.features_extractor.extractor.split_input(obs_t)
     mask = mask.squeeze()
     v_attention = {}
-    obs_type = env.observation_type
+    obs_type = env.unwrapped.observation_type
     if hasattr(obs_type, "agents_observation_types"):  # Handle multi-agent observation
         obs_type = obs_type.agents_observation_types[0]
     for v_index in range(obs.shape[0]):
@@ -400,9 +402,9 @@ if __name__ == "__main__":
         model.save("highway_attention_ppo/model")
 
     model = PPO.load("highway_attention_ppo/model")
-    env = make_configure_env(**env_kwargs)
+    env = make_configure_env(**env_kwargs, render_mode="human")
     env.render()
-    env.viewer.set_agent_display(
+    env.unwrapped.viewer.set_agent_display(
         functools.partial(display_vehicles_attention, env=env, model=model)
     )
     for _ in range(5):
