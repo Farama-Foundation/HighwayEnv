@@ -1,7 +1,10 @@
 import gymnasium as gym
+import numpy as np
+import pandas as pd
 import pytest
 
 import highway_env
+from highway_env import utils
 
 
 gym.register_envs(highway_env)
@@ -66,3 +69,29 @@ def test_kinematics_vehicles_count_one():
 
 if __name__ == "__main__":
     pytest.main([__file__])
+
+
+@pytest.mark.parametrize("clip", [True, False])
+def test_kinematics_normalize_matches_per_feature_mapping(clip):
+    env = gym.make(
+        "highway-fast-v0", config={"observation": {"type": "Kinematics", "clip": clip}}
+    )
+    env.reset(seed=0)
+    observation_type = env.unwrapped.observation_type
+    observation_type.observe()  # sets the default features_range
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame(
+        rng.normal(scale=300, size=(5, len(observation_type.features))),
+        columns=observation_type.features,
+    )
+
+    expected = df.copy()
+    for feature, (low, high) in observation_type.features_range.items():
+        if feature in expected:
+            expected[feature] = utils.lmap(expected[feature], [low, high], [-1, 1])
+            if clip:
+                expected[feature] = np.clip(expected[feature], -1, 1)
+
+    actual = observation_type.normalize_obs(df.copy())
+    pd.testing.assert_frame_equal(actual, expected, check_exact=True)
+    env.close()
