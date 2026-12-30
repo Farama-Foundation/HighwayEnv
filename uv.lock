@@ -864,11 +864,11 @@ test = [
 requires-dist = [
     { name = "diff-cover", marker = "extra == 'testing'" },
     { name = "farama-notifications", specifier = ">=0.0.1" },
-    { name = "gymnasium", specifier = ">=1.0.0a2" },
+    { name = "gymnasium", specifier = ">=1.1.0" },
     { name = "highway-env", extras = ["random-road"], marker = "extra == 'testing'" },
     { name = "matplotlib" },
     { name = "noise", marker = "extra == 'random-road'", specifier = ">=1.2.2" },
-    { name = "numpy", specifier = ">=1.23.0" },
+    { name = "numpy", specifier = ">=2.0" },
     { name = "pandas" },
     { name = "pygame-ce", specifier = ">=2.1.3" },
     { name = "pytest", marker = "extra == 'testing'" },
