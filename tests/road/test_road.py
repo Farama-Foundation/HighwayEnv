@@ -1,7 +1,15 @@
+import json
+
 import numpy as np
 import pytest
 
-from highway_env.road.lane import CircularLane, PolyLane, StraightLane
+from highway_env.road.lane import (
+    CircularLane,
+    PolyLane,
+    PolyLaneFixedWidth,
+    StraightLane,
+    lane_from_config,
+)
 from highway_env.road.road import Road, RoadNetwork
 from highway_env.vehicle.controller import ControlledVehicle
 
@@ -44,6 +52,54 @@ def test_network_to_from_config(net):
     config_dict = net.to_config()
     net_2 = RoadNetwork.from_config(config_dict)
     assert len(net.graph) == len(net_2.graph)
+
+
+def test_polylane_network_to_from_config():
+    # Regression: PolyLane.to_config stored class_name, but lane_from_config
+    # reads class_path, so RoadNetwork.from_config crashed with KeyError.
+    lane = CircularLane(
+        center=[0, 0],
+        radius=10,
+        start_phase=0,
+        end_phase=3.14,
+    )
+    num_samples = int(lane.length / 5)
+    sampled_centreline = [
+        lane.position(longitudinal=lon, lateral=0)
+        for lon in np.linspace(0, lane.length, num_samples)
+    ]
+    sampled_left_boundary = [
+        lane.position(longitudinal=lon, lateral=0.5 * lane.width_at(longitudinal=lon))
+        for lon in np.linspace(0, lane.length, num_samples)
+    ]
+    sampled_right_boundary = [
+        lane.position(longitudinal=lon, lateral=-0.5 * lane.width_at(longitudinal=lon))
+        for lon in np.linspace(0, lane.length, num_samples)
+    ]
+    polylane = PolyLane(
+        lane_points=sampled_centreline,
+        left_boundary_points=sampled_left_boundary,
+        right_boundary_points=sampled_right_boundary,
+    )
+    net = RoadNetwork()
+    net.add_lane("a", "b", polylane)
+    net_2 = RoadNetwork.from_config(net.to_config())
+    restored = net_2.get_lane(("a", "b", 0))
+    assert isinstance(restored, PolyLane)
+    assert restored.length == pytest.approx(polylane.length)
+
+
+def test_polylane_config_is_json_serializable():
+    # lane_points is usually a list of arrays, not one array
+    points = [np.array([0.0, 0.0]), np.array([10.0, 0.0])]
+    left = [np.array([0.0, 2.0]), np.array([10.0, 2.0])]
+    right = [np.array([0.0, -2.0]), np.array([10.0, -2.0])]
+    for lane in (PolyLaneFixedWidth(points), PolyLane(points, left, right)):
+        config = json.loads(json.dumps(lane.to_config()))
+        assert config["config"]["lane_points"] == [[0.0, 0.0], [10.0, 0.0]]
+        restored = lane_from_config(config)
+        assert type(restored) is type(lane)
+        assert restored.length == pytest.approx(lane.length)
 
 
 def test_polylane():
