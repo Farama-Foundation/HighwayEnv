@@ -395,6 +395,22 @@ class ConnectedLaneRoundaboutEnv(ConnectedLaneNeighboursMixin, RoundaboutEnv):
     pass
 
 
+class RoundaboutEnvV2(ConnectedLaneRoundaboutEnv):
+    """
+    Same as roundabout-v1, except for the reward, which no longer pays for waiting.
+
+    In roundabout-v1, normalizing the reward makes a step at standstill worth 0.83 and a step at full speed 1,
+    so an agent can collect 83% of the highest return by waiting in front of the roundabout.
+    Here, a step at standstill is worth 0 and a step at full speed 1, and a crash costs 1.
+    """
+
+    @classmethod
+    def default_config(cls) -> dict:
+        config = super().default_config()
+        utils.update_config(config, {"high_speed_reward": 1, "normalize_reward": False})
+        return config
+
+
 class RoundaboutGenericEnv(RoundaboutEnv):
     """
     A generic version of the roundabout environment.

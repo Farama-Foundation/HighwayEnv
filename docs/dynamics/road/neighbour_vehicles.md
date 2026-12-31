@@ -54,7 +54,7 @@ env = gym.make("merge-v0", config={..., "neighbour_vehicles_connected_lanes": Tr
 |---|---|---|
 | exit | `exit-v0` | `exit-v1` |
 | merge | `merge-v0` | `merge-v1` |
-| roundabout | `roundabout-v0`, `roundabout-generic-v0` | `roundabout-v1`, `roundabout-generic-v1` |
+| roundabout | `roundabout-v0`, `roundabout-generic-v0` | `roundabout-v1`, `roundabout-v2`, `roundabout-generic-v1` |
 | racetrack | `racetrack-v0`, `racetrack-large-v0`, `racetrack-oval-v0` | `racetrack-v1`, `racetrack-large-v1`, `racetrack-oval-v1` |
 | u-turn | `u-turn-v0` | `u-turn-v1` |
 | intersection | `intersection-v0`, `intersection-multi-agent-v0` | `intersection-v2`, `intersection-multi-agent-v2` |

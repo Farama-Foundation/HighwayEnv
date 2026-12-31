@@ -161,6 +161,10 @@ def _register_highway_envs():
         entry_point="highway_env.envs.roundabout_env:ConnectedLaneRoundaboutEnv",
     )
     register(
+        id="roundabout-v2",
+        entry_point="highway_env.envs.roundabout_env:RoundaboutEnvV2",
+    )
+    register(
         id="roundabout-generic-v0",
         entry_point="highway_env.envs.roundabout_env:RoundaboutGenericEnv",
     )
