@@ -17,7 +17,7 @@ In this task, the ego-vehicle is approaching a roundabout with flowing traffic. 
 ## Usage
 
 ```python
-env = gym.make("roundabout-v0")
+env = gym.make("roundabout-v2")
 ```
 
 ## Versions
@@ -25,11 +25,16 @@ env = gym.make("roundabout-v0")
 | ID | Description |
 |---|---|
 | `roundabout-v0` | Initial version. Same-segment neighbour search only. Preserved for reproducibility. |
-| `roundabout-v1` | Connected-lane neighbour search enabled by default. Recommended for new experiments. |
+| `roundabout-v1` | Connected-lane neighbour search enabled by default. |
+| `roundabout-v2` | `roundabout-v1` with a reward that does not pay for waiting. Recommended for new experiments. |
 | `roundabout-generic-v0` | Initial generic roundabout map. Same-segment neighbour search only. |
 | `roundabout-generic-v1` | Generic roundabout map with connected-lane neighbour search enabled. |
 
 See {ref}`road-neighbour-vehicles` for details.
+
+### Reward of `roundabout-v2`
+
+In `roundabout-v1`, {ref}`normalizing the reward <rewards>` makes a step at standstill worth 0.83 and a step at full speed 1, so an agent can collect 83% of the highest return by waiting in front of the roundabout. `roundabout-v2` sets `high_speed_reward` to 1 and `normalize_reward` to `False`. A step at standstill is then worth 0 and a step at full speed 1, and a crash costs 1.
 
 ## Default configuration
 
@@ -81,4 +86,6 @@ More specifically, it is defined in:
 ```{eval-rst}
 .. autoclass:: RoundaboutEnv
     :members:
+
+.. autoclass:: RoundaboutEnvV2
 ```
