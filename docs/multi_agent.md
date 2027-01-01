@@ -8,6 +8,8 @@ Most environments can be configured to a multi-agent version. Here is how:
 
 To that end, update the {ref}`environment configuration <configuration>` to increase `controlled_vehicles`
 
+The highway, exit, intersection, merge and roundabout environments, including their generic versions, support this setting.
+
 ```{eval-rst}
 .. jupyter-execute::
   :stderr:

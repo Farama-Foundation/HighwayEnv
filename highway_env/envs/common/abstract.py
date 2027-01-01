@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import os
 import warnings
+from itertools import zip_longest
 from typing import TypeVar
 
 import gymnasium as gym
@@ -35,6 +36,58 @@ class ConnectedLaneNeighboursMixin:
         config = super().default_config()
         utils.update_config(config, {"neighbour_vehicles_connected_lanes": True})
         return config
+
+
+class CooperativeRewardsMixin:
+    """
+    A mixin class for environments with several controlled vehicles, which share the average of their rewards.
+
+    Environments implement :meth:`_agent_rewards`, :meth:`_weight_rewards` and :meth:`_agent_is_terminal`.
+    """
+
+    def _agent_rewards(self, action: Action, vehicle: Vehicle) -> dict[str, float]:
+        """Per-agent multi-objective rewards, for the action of this agent (None if it is not controlled)."""
+        raise NotImplementedError
+
+    def _weight_rewards(self, rewards: dict[str, float]) -> float:
+        """Aggregate multi-objective rewards into a scalar reward."""
+        raise NotImplementedError
+
+    def _agent_is_terminal(self, vehicle: Vehicle) -> bool:
+        """Whether a controlled vehicle has reached a terminal state."""
+        raise NotImplementedError
+
+    def _agents_rewards(self, action: Action) -> list[dict[str, float]]:
+        """Multi-objective rewards of each controlled vehicle."""
+        # Without a MultiAgentAction, only the first vehicle is controlled
+        actions = action if isinstance(action, tuple) else (action,)
+        return [
+            self._agent_rewards(agent_action, vehicle)
+            for agent_action, vehicle in zip_longest(actions, self.controlled_vehicles)
+        ]
+
+    def _reward(self, action: Action) -> float:
+        return self._weight_rewards(self._rewards(action))
+
+    def _rewards(self, action: Action) -> dict[str, float]:
+        """Multi-objective rewards, averaged over the controlled vehicles."""
+        agents_rewards = self._agents_rewards(action)
+        if len(agents_rewards) == 1:
+            return agents_rewards[0]
+        return {
+            name: sum(rewards[name] for rewards in agents_rewards) / len(agents_rewards)
+            for name in agents_rewards[0]
+        }
+
+    def _info(self, obs: Observation, action: Action | None = None) -> dict:
+        info = super()._info(obs, action)
+        info["agents_rewards"] = tuple(
+            self._weight_rewards(rewards) for rewards in self._agents_rewards(action)
+        )
+        info["agents_terminated"] = tuple(
+            self._agent_is_terminal(vehicle) for vehicle in self.controlled_vehicles
+        )
+        return info
 
 
 class AbstractEnv(gym.Env):
