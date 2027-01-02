@@ -23,6 +23,21 @@ from highway_env.vehicle.kinematics import Vehicle
 Observation = TypeVar("Observation")
 
 
+def _same_space(space: gym.Space, other: gym.Space) -> bool:
+    """Exact space equality: Box.__eq__ only compares the bounds with np.allclose."""
+    if space != other:
+        return False
+    if isinstance(space, gym.spaces.Box):
+        return np.array_equal(space.low, other.low) and np.array_equal(
+            space.high, other.high
+        )
+    if isinstance(space, gym.spaces.Dict):
+        return all(_same_space(space[key], other[key]) for key in space.keys())
+    if isinstance(space, gym.spaces.Tuple):
+        return all(map(_same_space, space.spaces, other.spaces))
+    return True
+
+
 class ConnectedLaneNeighboursMixin:
     """
     A mixin class introduced in v1.12 to enable new behaviour for neighbour vehicles detection.
@@ -235,6 +250,7 @@ class AbstractEnv(gym.Env):
         if options and "config" in options:
             self.configure(options["config"])
         self.update_metadata()
+        action_space, observation_space = self.action_space, self.observation_space
         self.define_spaces()  # First, to set the controlled vehicle class depending on action space
         self.time = self.steps = 0
         self.done = False
@@ -244,6 +260,11 @@ class AbstractEnv(gym.Env):
                 "neighbour_vehicles_connected_lanes"
             ]
         self.define_spaces()  # Second, to link the obs and actions to the vehicles once the scene is created
+        # Keep unchanged spaces, so that their seeding (e.g. action_space.seed()) survives the reset
+        if _same_space(self.action_space, action_space):
+            self.action_space = action_space
+        if _same_space(self.observation_space, observation_space):
+            self.observation_space = observation_space
         obs = self.observation_type.observe()
         info = self._info(obs, action=self.action_space.sample())
         if self.render_mode == "human":

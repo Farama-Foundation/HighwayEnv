@@ -97,6 +97,63 @@ def test_env_step(env_spec):
     env.close()
 
 
+@pytest.mark.parametrize("env_id", highway_env_ids)
+def test_reset_keeps_seeded_spaces(env_id):
+    """Spaces seeded before reset still give the same samples after it."""
+    if env_id.startswith("random-road"):
+        pytest.importorskip("noise")
+
+    def samples():
+        env = gym.make(env_id)
+        env.action_space.seed(0)
+        env.observation_space.seed(0)
+        env.reset(seed=0)
+        actions = [env.action_space.sample() for _ in range(3)]
+        observations = [env.observation_space.sample() for _ in range(3)]
+        env.close()
+        return str(actions), str(observations)
+
+    assert samples() == samples()
+
+
+LIDAR = {"type": "LidarObservation", "normalize": False}
+LIDAR_RANGE = {**LIDAR, "maximum_range": 60.0001}  # space bounds are the range
+
+
+def tuple_obs(config):
+    return {"type": "TupleObservation", "observation_configs": [config]}
+
+
+def dict_obs(config):
+    return {"type": "DictObservation", "observation_configs": {"lidar": config}}
+
+
+@pytest.mark.parametrize(
+    ("observation", "config"),
+    [
+        (
+            LIDAR,
+            {
+                "action": {"type": "ContinuousAction"},
+                "observation": {"type": "Kinematics"},
+            },
+        ),
+        (LIDAR, {"observation": LIDAR_RANGE}),
+        (tuple_obs(LIDAR), {"observation": tuple_obs(LIDAR_RANGE)}),
+        (dict_obs(LIDAR), {"observation": dict_obs(LIDAR_RANGE)}),
+    ],
+)
+def test_reset_applies_configured_spaces(observation, config):
+    env = gym.make("highway-v0", config={"observation": observation})
+    env.reset()
+    env.unwrapped.config.update(config)
+    obs, _ = env.reset()
+
+    assert env.action_space == env.unwrapped.action_type.space()
+    assert env.observation_space.contains(obs)
+    env.close()
+
+
 def test_env_reset_options(env_spec: str = "highway-v0"):
     env = gym.make(env_spec).unwrapped
 
